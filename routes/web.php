@@ -81,7 +81,7 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
 });
 
 // ---------- R6: Supply Donation Logistics ----------
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:donor'])->group(function () {
     Route::get('/donations', [DonationController::class, 'index'])
         ->name('donations.index');
 

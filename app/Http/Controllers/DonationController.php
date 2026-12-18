@@ -9,14 +9,16 @@ use Illuminate\Support\Facades\DB;
 class DonationController extends Controller
 {
     // Show all registered donations. This is the R6 tracking lane.
-    public function index()
-    {
-        $donations = Donation::with('items')
-            ->latest()
-            ->paginate(10);
+public function index(Request $request)
+{
+    $donations = $request->user()
+        ->donations()
+        ->with('items')
+        ->latest()
+        ->paginate(10);
 
-        return view('donations.index', compact('donations'));
-    }
+    return view('donations.index', compact('donations'));
+}
 
     // Show the form used by a humanitarian donor.
     public function create()
@@ -42,8 +44,10 @@ class DonationController extends Controller
         ]);
 
         // A transaction makes sure the donation and all its items are saved together.
-        $donation = DB::transaction(function () use ($validated) {
+        $userId = $request->user()->id;
+        $donation = DB::transaction(function () use ($validated, $userId) {
             $donation = Donation::create([
+                'user_id' => $userId,
                 'donor_name' => $validated['donor_name'],
                 'donor_email' => $validated['donor_email'] ?? null,
                 'donor_phone' => $validated['donor_phone'] ?? null,
@@ -80,10 +84,15 @@ class DonationController extends Controller
     }
 
     // Show the receipt for one donation.
-    public function receipt(Donation $donation)
-    {
-        $donation->load('items');
+    public function receipt(Request $request, Donation $donation)
+{
+    abort_unless(
+        (int) $donation->user_id === (int) $request->user()->id,
+        403
+    );
 
-        return view('donations.receipt', compact('donation'));
-    }
+    $donation->load('items');
+
+    return view('donations.receipt', compact('donation'));
+}
 }

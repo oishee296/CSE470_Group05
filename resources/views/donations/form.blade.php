@@ -87,7 +87,15 @@
             <h3 class="section-title">Donated Items</h3>
             <p class="hint">Add each type of material separately. Example: 20 blankets, 50 water bottles, 10 medical packs.</p>
 
-            @php($oldItems = old('items', [['item_name' => '', 'quantity' => '', 'unit' => 'pieces']]))
+            @php
+                $oldItems = old('items', [
+                    ['item_name' => '', 'quantity' => '', 'unit' => 'pieces']
+                ]);
+
+                $nextItemIndex = count($oldItems) > 0
+                    ? max(array_map('intval', array_keys($oldItems))) + 1
+                    : 0;
+            @endphp
             <div id="items-container">
                 @foreach ($oldItems as $index => $item)
                     <div class="item-row">
@@ -125,7 +133,7 @@
 
 <script>
     // Continue numbering from the rows that were already displayed by Blade.
-    let itemIndex = {{ count($oldItems) }};
+    let itemIndex = {{ $nextItemIndex }};
 
     function addItemRow() {
         const container = document.getElementById('items-container');
@@ -153,7 +161,15 @@
     }
 
     function removeItemRow(button) {
-        button.closest('.item-row').remove();
+        const container = document.getElementById('items-container');
+        const row = button.closest('.item-row');
+
+        if (container.querySelectorAll('.item-row').length === 1) {
+            row.querySelectorAll('input').forEach(input => input.value = '');
+            return;
+        }
+
+        row.remove();
     }
 </script>
 </body>

@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Donation extends Model
 {
     // These are the fields Laravel is allowed to save from our controller.
     protected $fillable = [
+        'user_id',
         'receipt_number',
         'donor_name',
         'donor_email',
@@ -27,5 +29,10 @@ class Donation extends Model
     public function items(): HasMany
     {
         return $this->hasMany(DonationItem::class);
+    }
+    
+    public function user(): BelongsTo
+    {
+    return $this->belongsTo(User::class);
     }
 }
