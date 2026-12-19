@@ -9,27 +9,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('donations', function (Blueprint $table) {
+        // Add user_id only if it does not already exist.
+        if (!Schema::hasColumn('donations', 'user_id')) {
+            Schema::table('donations', function (Blueprint $table) {
+                $table->foreignId('user_id')
+                    ->nullable()
+                    ->after('id')
+                    ->constrained('users')
+                    ->nullOnDelete();
+            });
+        }
 
-            $table->foreignId('user_id')
-                ->nullable()
-                ->after('id')
-                ->constrained()
-                ->nullOnDelete();
-
-            $table->unique('receipt_number');
-
-        });
+        // receipt_number already has a unique index
+        // in the original R6 donations migration.
     }
 
     public function down(): void
     {
-        Schema::table('donations', function (Blueprint $table) {
-
-            $table->dropUnique('donations_receipt_number_unique');
-
-            $table->dropConstrainedForeignId('user_id');
-
-        });
+        if (Schema::hasColumn('donations', 'user_id')) {
+            Schema::table('donations', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('user_id');
+            });
+        }
     }
 };
