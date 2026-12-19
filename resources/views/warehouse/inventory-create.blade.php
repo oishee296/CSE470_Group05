@@ -74,11 +74,11 @@
 
                 <select name="unit" class="form-select" required>
                     <option value="">Choose a unit</option>
-                    <option value="kg">Kilogram (kg)</option>
-                    <option value="litre">Litre</option>
-                    <option value="packet">Packet</option>
-                    <option value="box">Box</option>
-                    <option value="piece">Piece</option>
+                    <option value="kg" {{ old('unit') == 'kg' ? 'selected' : '' }}>Kilogram (kg)</option>
+                    <option value="litre" {{ old('unit') == 'litre' ? 'selected' : '' }}>Litre</option>
+                    <option value="packet" {{ old('unit') == 'packet' ? 'selected' : '' }}>Packet</option>
+                    <option value="box" {{ old('unit') == 'box' ? 'selected' : '' }}>Box</option>
+                    <option value="piece" {{ old('unit') == 'piece' ? 'selected' : '' }}>Piece</option>
                 </select>
 
                 @error('unit')
