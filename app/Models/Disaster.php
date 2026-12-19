@@ -27,7 +27,7 @@ class Disaster extends Model
 
     public function inventories()
     {
-        return $this->hasMany(Inventory::class);
+        return $this->hasMany(RegionalInventory::class);
     }
 
     public function dutyAssignments()

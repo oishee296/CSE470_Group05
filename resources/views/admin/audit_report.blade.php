@@ -5,7 +5,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Audit &amp; Transparency Logs (R20)</h2>
-    <a href="{{ route('donations.index') }}" class="btn btn-primary">Record Donation / Operation</a>
+    <a href="{{ route('donation-operations.index') }}" class="btn btn-primary">Record Donation / Operation</a>
 </div>
 
 <div class="alert alert-secondary small">

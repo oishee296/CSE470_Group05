@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Disaster;
-use App\Models\Inventory;
+use App\Models\RegionalInventory;
 use App\Models\ReliefRequest;
 use App\Models\Zone;
 use Illuminate\Http\Request;
@@ -40,7 +40,7 @@ class AssessmentController extends Controller
         $demandRows = $demandQuery->get();
 
         // Inventory rows keyed for lookup
-        $inventoryQuery = Inventory::query()
+        $inventoryQuery = RegionalInventory::query()
             ->when($request->disaster_id, fn($q) => $q->where('disaster_id', $request->disaster_id))
             ->when($request->zone_id, fn($q) => $q->where('zone_id', $request->zone_id))
             ->when($request->resource_name, fn($q) => $q->where('resource_name', $request->resource_name));

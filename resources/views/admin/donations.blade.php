@@ -17,7 +17,7 @@
         <div class="card h-100">
             <div class="card-header">New Operation Record</div>
             <div class="card-body">
-                <form action="{{ route('donations.store') }}" method="POST">
+                <form action="{{ route('donation-operations.store') }}" method="POST">
                     @csrf
                     <div class="mb-2">
                         <label class="form-label">Donor / Source Name</label>

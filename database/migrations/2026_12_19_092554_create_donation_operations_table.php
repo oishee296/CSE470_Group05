@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('inventories', function (Blueprint $table) {
+        Schema::create('donation_operations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('disaster_id')->constrained('disasters')->onDelete('restrict');
-            $table->foreignId('zone_id')->constrained('zones')->onDelete('restrict');
+            $table->string('donor_name');
+            $table->string('donation_type');
             $table->string('resource_name');
-            $table->unsignedInteger('quantity_in_stock')->default(0);
+            $table->unsignedInteger('quantity');
+            $table->date('donation_date');
+            $table->string('status');
             $table->timestamps();
         });
     }
@@ -26,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('inventories');
+        Schema::dropIfExists('donation_operations');
     }
 };

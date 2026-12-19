@@ -40,6 +40,37 @@
             </div>
         </div>
 
+    @elseif (auth()->user()->role === 'admin')
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Family Vulnerability Profile</h5>
+                    <p>View and manage household vulnerability profiles.</p>
+                    <a href="{{ route('family.show') }}" class="btn btn-danger">Open</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Warehouse Hub Management</h5>
+                    <p>Manage warehouses, inventory, incoming assets and storage lockers.</p>
+                    <a href="{{ route('warehouse.index') }}" class="btn btn-danger">Open</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Material Donations</h5>
+                    <p>Register and track material supply donations.</p>
+                    <a href="{{ route('donations.index') }}" class="btn btn-success">Open</a>
+                </div>
+            </div>
+        </div>
+
     @else
         <div class="col-12">
             <div class="alert alert-info">

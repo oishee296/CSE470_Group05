@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FamilyProfileController;
@@ -50,7 +51,10 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
     Route::post('/incoming-assets', [WarehouseController::class, 'storeIncomingAsset'])->name('incoming-asset.store');
 
     // Storage Lockers
-    Route::get('/lockers/create', [WarehouseController::class, 'createLocker'])->name('locker.create');
+    Route::get('/lockers/create', [WarehouseController::
+
+
+    class, 'createLocker'])->name('locker.create');
     Route::post('/lockers', [WarehouseController::class, 'storeLocker'])->name('locker.store');
 
     // Locker Assignments
@@ -72,3 +76,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
 });
+
+// ---------- R20: Audit and Donation Operations ----------
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->group(function () {
+        Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
+        Route::get('/audit/{auditTrail}', [AuditController::class, 'show'])->name('audit.show');
+        Route::get('/donation-operations', [AuditController::class, 'donations'])->name('donation-operations.index');
+        Route::post('/donation-operations', [AuditController::class, 'storeDonation'])->name('donation-operations.store');
+    });

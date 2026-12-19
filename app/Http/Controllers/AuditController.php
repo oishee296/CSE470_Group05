@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditTrail;
-use App\Models\Donation;
+use App\Models\DonationOperation;
 use Illuminate\Http\Request;
 
 class AuditController extends Controller
@@ -40,7 +40,7 @@ class AuditController extends Controller
 
     public function donations()
     {
-        $donations = Donation::orderByDesc('donation_date')->get();
+        $donations = DonationOperation::orderByDesc('donation_date')->get();
         return view('admin.donations', compact('donations'));
     }
 
@@ -55,7 +55,7 @@ class AuditController extends Controller
             'status' => 'required|in:Received,Allocated,Dispatched,Delivered',
         ]);
 
-        $donation = Donation::create($validated);
+        $donation = DonationOperation::create($validated);
 
         $action = match ($validated['status']) {
             'Received' => 'Donation Received',
@@ -68,11 +68,12 @@ class AuditController extends Controller
         AuditTrail::log(
             $action,
             $action . ': ' . $validated['resource_name'] . ' (' . $validated['quantity'] . ') from ' . $validated['donor_name'] . ' as ' . $validated['donation_type'] . '.',
-            'Donation',
+            'DonationOperation',
             $donation->id,
-            $validated['quantity']
+            $validated['quantity'],
+            $request->user()->name
         );
 
-        return redirect()->route('donations.index')->with('success', 'Donation/operation recorded and audit log created.');
+        return redirect()->route('donation-operations.index')->with('success', 'Donation/operation recorded and audit log created.');
     }
 }

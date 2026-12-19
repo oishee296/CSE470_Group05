@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Disaster;
-use App\Models\Inventory;
+use App\Models\RegionalInventory;
 use App\Models\ReliefRequest;
 use App\Models\Zone;
 use Carbon\Carbon;
@@ -100,7 +100,7 @@ class ShareDataSeeder extends Seeder
                 throw new RuntimeException("Invalid quantity_in_stock in {$path}");
             }
 
-            Inventory::updateOrCreate(
+            RegionalInventory::updateOrCreate(
                 [
                     'disaster_id' => $disaster->id,
                     'zone_id' => $zone->id,
