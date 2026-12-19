@@ -8,6 +8,8 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ShelterController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ExpirationController;
+use App\Http\Controllers\ProcurementController;
 
 Route::redirect('/', '/login');
 
@@ -78,7 +80,66 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
     // Locker Assignments
     Route::get('/locker-assignments/create', [WarehouseController::class, 'createLockerAssignment'])->name('locker-assignment.create');
     Route::post('/locker-assignments', [WarehouseController::class, 'storeLockerAssignment'])->name('locker-assignment.store');
+
+        // R14: Perishables & Medicine Expiration Alerts
+    Route::get('/expiration-alerts', [ExpirationController::class, 'index'])
+        ->name('expiration.index');
+
+    Route::get('/expiration-alerts/create', [ExpirationController::class, 'create'])
+        ->name('expiration.create');
+
+    Route::post('/expiration-alerts', [ExpirationController::class, 'store'])
+        ->name('expiration.store');
+
 });
+
+// ---------- R15: Supplier Procurement Engine ----------
+Route::middleware(['auth', 'role:logistics_manager'])
+    ->prefix('procurement')
+    ->name('procurement.')
+    ->group(function () {
+
+        // Procurement Dashboard
+        Route::get('/', [ProcurementController::class, 'index'])
+            ->name('index');
+
+        // Supplier Management
+        Route::get('/vendors', [ProcurementController::class, 'vendors'])
+            ->name('vendors');
+
+        Route::get('/vendors/create', [ProcurementController::class, 'createVendor'])
+            ->name('vendors.create');
+
+        Route::post('/vendors', [ProcurementController::class, 'storeVendor'])
+            ->name('vendors.store');
+
+        Route::post('/vendors/{id}/toggle', [ProcurementController::class, 'toggleVendor'])
+        ->name('vendors.toggle');
+        // Reorder Rules
+        Route::get('/rules/create', [ProcurementController::class, 'createRule'])
+            ->name('rules.create');
+
+        Route::post('/rules', [ProcurementController::class, 'storeRule'])
+        ->name('rules.store');
+
+          // Purchase Orders
+        Route::get('/orders/create', [ProcurementController::class, 'createOrder'])
+            ->name('orders.create');
+
+        Route::post('/orders', [ProcurementController::class, 'storeOrder'])
+            ->name('orders.store');
+
+        Route::post('/auto-reorder', [ProcurementController::class, 'autoReorder'])
+            ->name('auto-reorder');
+
+        // Purchase Order Management
+        Route::get('/orders', [ProcurementController::class, 'orders'])
+             ->name('orders');
+
+          // Update Purchase Order Status
+        Route::post('/orders/{id}/status', [ProcurementController::class, 'updateOrderStatus'])
+            ->name('orders.status');
+    });
 
 // ---------- R6: Supply Donation Logistics ----------
 Route::middleware('auth')->group(function () {

@@ -1,113 +1,280 @@
+
 @extends('layouts.app')
 
 @section('title', 'Warehouse Hub Management')
 
 @section('content')
 
+<style>
+    .warehouse-header {
+        background: linear-gradient(135deg, #142d4e, #245b82);
+        color: white;
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
 
-<div class="mb-4">
-    <h5 class="mb-3">Quick Actions</h5>
+    .warehouse-header p {
+        color: #d5e3ef;
+        margin-bottom: 0;
+    }
 
-    <a href="{{ route('warehouse.create') }}" class="btn btn-primary me-2 mb-2">
-        Add Warehouse
-    </a>
+    .warehouse-stat {
+        border: none;
+        border-radius: 12px;
+        height: 100%;
+        transition: transform 0.2s;
+    }
 
-    <a href="{{ route('inventory.create') }}" class="btn btn-success me-2 mb-2">
-        Add Inventory
-    </a>
+    .warehouse-stat:hover {
+        transform: translateY(-3px);
+    }
 
-    <a href="{{ route('incoming-asset.create') }}" class="btn btn-info me-2 mb-2">
-        Record Incoming Assets
-    </a>
+    .stat-number {
+        font-size: 30px;
+        font-weight: 700;
+        color: #173b5e;
+    }
 
-    <a href="{{ route('locker.create') }}" class="btn btn-warning me-2 mb-2">
-        Add Locker
-    </a>
+    .stat-label {
+        color: #68788a;
+        font-size: 14px;
+    }
 
-    <a href="{{ route('locker-assignment.create') }}" class="btn btn-secondary me-2 mb-2">
-        Assign Inventory to Locker
-    </a>
+    .warehouse-section {
+        border: none;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .warehouse-section .card-header {
+        background:#f4f7fa;
+        border-bottom: 1px solid #e4eaf0;
+        padding: 16px 20px;
+        font-weight: 600;
+        color: #203c59;
+    }
+
+    .warehouse-section .card-body {
+        padding: 20px;
+    }
+
+    .action-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 75px;
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .action-link:hover {
+        transform: translateY(-3px);
+        opacity: 0.9;
+    }
+
+    .action-blue { background: #e5efff; color: #2456a6; }
+    .action-green { background: #e3f5eb; color: #247447; }
+    .action-cyan { background: #e1f5f8; color: #187181; }
+    .action-yellow { background: #fff3d6; color: #896414; }
+    .action-gray { background: #edf0f3; color: #495563; }
+    .action-red { background: #fde8e8; color: #b52c37; }
+
+    .warehouse-section table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .warehouse-section thead th {
+        background: #f5f7fa;
+        color: #40546a;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .warehouse-section tbody td {
+        color: #394b5e;
+        font-size: 14px;
+    }
+
+    .subsection-title {
+        color: #254766;
+        font-weight: 600;
+        margin: 20px 0 12px;
+    }
+
+    .empty-message {
+        background: #f7f9fb;
+        color: #788695;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 0;
+    }
+</style>
+
+<!-- Dashboard Header -->
+<div class="warehouse-header">
+    <h2 class="fw-bold mb-2">Warehouse Hub Management</h2>
+    <p>SHARE - Disaster Relief Management System</p>
+    <p class="mt-2 small">Manage warehouses, inventory, incoming assets and storage operations.</p>
 </div>
 
-    <h1 class="mb-2">Warehouse Hub Management</h1>
-    <p class="text-muted mb-4">SHARE - Disaster Relief Management System</p>
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-3">
-            <div class="card shadow-sm p-3">
-                <h6>Total Warehouses</h6>
-                <h2>{{ $totalWarehouses }}</h2>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm p-3">
-                <h6>Inventory Items</h6>
-                <h2>{{ $totalInventoryItems }}</h2>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm p-3">
-                <h6>Incoming Asset Records</h6>
-                <h2>{{ $totalIncomingAssets }}</h2>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm p-3">
-                <h6>Storage Lockers</h6>
-                <h2>{{ $totalLockers }}</h2>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="card shadow-sm p-4">
-
-        <h4 class="mb-3">Warehouse List</h4>
-
-        @if($warehouses->isEmpty())
-
-            <p class="text-muted">No warehouses have been added yet.</p>
-
-        @else
-
-            <table class="table table-bordered">
-                <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Warehouse Name</th>
-                        <th>Location</th>
-                        <th>Total Capacity (m³)</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach($warehouses as $warehouse)
-                        <tr>
-                            <td>{{ $warehouse->id }}</td>
-                            <td>{{ $warehouse->name }}</td>
-                            <td>{{ $warehouse->location }}</td>
-                            <td>{{ $warehouse->total_capacity }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-        @endif
-
-    </div>
-
-    <div class="card shadow-sm mb-4">
+<!-- Quick Actions -->
+<div class="card warehouse-section shadow-sm">
     <div class="card-header">
-        <h4 class="mb-0">Warehouse Capacity Overview</h4>
+        Quick Actions
     </div>
 
     <div class="card-body">
+        <div class="row g-3">
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('warehouse.create') }}" class="action-link action-blue">
+                    + Add Warehouse
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('inventory.create') }}" class="action-link action-green">
+                    + Add Inventory
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('incoming-asset.create') }}" class="action-link action-cyan">
+                    Record Incoming Assets
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('locker.create') }}" class="action-link action-yellow">
+                    + Add Locker
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('locker-assignment.create') }}" class="action-link action-gray">
+                    Assign Inventory
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('expiration.index') }}" class="action-link action-red">
+                    Expiry Alerts
+                </a>
+            </div>
+
+
+            <!-- R15 Procurement Actions -->
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ route('procurement.vendors') }}" class="action-link action-blue">
+                    Supplier Management
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ route('procurement.rules.create') }}" class="action-link action-green">
+                    Reorder Rules
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ route('procurement.orders') }}" class="action-link action-cyan">
+                    Purchase Orders
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ route('procurement.index') }}" class="action-link action-yellow">
+                    Procurement Dashboard
+                </a>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="card warehouse-stat shadow-sm p-3">
+            <div class="stat-label">Total Warehouses</div>
+            <div class="stat-number">{{ $totalWarehouses }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card warehouse-stat shadow-sm p-3">
+            <div class="stat-label">Inventory Items</div>
+            <div class="stat-number">{{ $totalInventoryItems }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card warehouse-stat shadow-sm p-3">
+            <div class="stat-label">Incoming Asset Records</div>
+            <div class="stat-number">{{ $totalIncomingAssets }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card warehouse-stat shadow-sm p-3">
+            <div class="stat-label">Storage Lockers</div>
+            <div class="stat-number">{{ $totalLockers }}</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Warehouse List -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Warehouse List</div>
+
+    <div class="card-body">
+        @if($warehouses->isEmpty())
+            <p class="empty-message">No warehouses have been added yet.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Warehouse Name</th>
+                            <th>Location</th>
+                            <th>Total Capacity (m³)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach($warehouses as $warehouse)
+                            <tr>
+                                <td>{{ $warehouse->id }}</td>
+                                <td class="fw-semibold">{{ $warehouse->name }}</td>
+                                <td>{{ $warehouse->location }}</td>
+                                <td>{{ number_format($warehouse->total_capacity, 3) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>
+
+<!-- Warehouse Capacity Overview -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Warehouse Capacity Overview</div>
+
+    <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-bordered">
+            <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>Warehouse</th>
@@ -132,10 +299,10 @@
                         @endphp
 
                         <tr>
-                            <td>{{ $warehouse->name }}</td>
+                            <td class="fw-semibold">{{ $warehouse->name }}</td>
                             <td>{{ number_format($warehouse->total_capacity, 3) }}</td>
                             <td>{{ number_format($usedCapacity, 3) }}</td>
-                            <td>{{ number_format($remainingCapacity, 3) }}</td>
+                            <td class="fw-semibold">{{ number_format($remainingCapacity, 3) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -144,10 +311,11 @@
     </div>
 </div>
 
-         <div class="card shadow-sm p-4 mt-4">
+<!-- Inventory List -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Inventory List</div>
 
-        <h4 class="mb-3">Inventory List</h4>
-
+    <div class="card-body">
         @php
             $hasInventory = false;
         @endphp
@@ -160,185 +328,195 @@
                     $hasInventory = true;
                 @endphp
 
-                <h5 class="mt-3">{{ $warehouse->name }}</h5>
+                <h6 class="subsection-title">{{ $warehouse->name }}</h6>
 
-                <table class="table table-bordered">
-                    <thead class="table-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Item Name</th>
-                            <th>Quantity</th>
-                            <th>Unit</th>
-                            <th>Volume Per Unit (m³)</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach($warehouse->inventories as $item)
+                <div class="table-responsive mb-3">
+                    <table class="table table-hover">
+                        <thead>
                             <tr>
-                                <td>{{ $item->id }}</td>
-                                <td>{{ $item->item_name }}</td>
-                                <td>{{ $item->quantity }}</td>
-                                <td>{{ $item->unit }}</td>
-                                <td>{{ $item->volume_per_unit }}</td>
+                                <th>ID</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Volume Per Unit (m³)</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            @foreach($warehouse->inventories as $item)
+                                <tr>
+                                    <td>{{ $item->id }}</td>
+                                    <td class="fw-semibold">{{ $item->item_name }}</td>
+                                    <td>{{ $item->quantity }}</td>
+                                    <td>{{ $item->unit }}</td>
+                                    <td>{{ number_format($item->volume_per_unit, 3) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
             @endif
 
         @endforeach
 
         @if(!$hasInventory)
-            <p class="text-muted">No inventory items have been added yet.</p>
+            <p class="empty-message">No inventory items have been added yet.</p>
         @endif
-
     </div>
+</div>
 
-    <div class="card shadow-sm mb-4">
-    <div class="card-header">
-        <h4 class="mb-0">Storage Locker List</h4>
-    </div>
+<!-- Storage Locker List -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Storage Locker List</div>
 
     <div class="card-body">
         @foreach($warehouses as $warehouse)
-            <h5 class="mt-3">{{ $warehouse->name }}</h5>
+
+            <h6 class="subsection-title">{{ $warehouse->name }}</h6>
 
             @if($warehouse->lockers->count() > 0)
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Locker ID</th>
-                            <th>Locker Code</th>
-                            <th>Total Capacity (m³)</th>
-                            <th>Used Capacity (m³)</th>
-                            <th>Remaining Capacity (m³)</th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        @foreach($warehouse->lockers as $locker)
+                <div class="table-responsive mb-3">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Locker ID</th>
+                                <th>Locker Code</th>
+                                <th>Total Capacity (m³)</th>
+                                <th>Used Capacity (m³)</th>
+                                <th>Remaining Capacity (m³)</th>
+                            </tr>
+                        </thead>
 
-                        @php
-                        $usedCapacity = $locker->assignments
-                             ->sum(function ($assignment) {
-                          return $assignment->quantity_assigned *
-                           $assignment->inventory->volume_per_unit;
-                            });
+                        <tbody>
+                            @foreach($warehouse->lockers as $locker)
 
-                        $remainingCapacity = $locker->capacity - $usedCapacity;
-                       @endphp
+                                @php
+                                    $usedCapacity = $locker->assignments
+                                        ->sum(function ($assignment) {
+                                            return $assignment->quantity_assigned *
+                                                $assignment->inventory->volume_per_unit;
+                                        });
 
-                      <tr>
-                         <td>{{ $locker->id }}</td>
-                         <td>{{ $locker->locker_code }}</td>
-                         <td>{{ number_format($locker->capacity, 3) }}</td>
-                         <td>{{ number_format($usedCapacity, 3) }}</td>
-                         <td>{{ number_format($remainingCapacity, 3) }}</td>
-                      </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                    $remainingCapacity = $locker->capacity - $usedCapacity;
+                                @endphp
+
+                                <tr>
+                                    <td>{{ $locker->id }}</td>
+                                    <td class="fw-semibold">{{ $locker->locker_code }}</td>
+                                    <td>{{ number_format($locker->capacity, 3) }}</td>
+                                    <td>{{ number_format($usedCapacity, 3) }}</td>
+                                    <td>{{ number_format($remainingCapacity, 3) }}</td>
+                                </tr>
+
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
             @else
-                <p class="text-muted">No storage lockers added yet.</p>
+                <p class="empty-message">No storage lockers added yet.</p>
             @endif
+
         @endforeach
     </div>
 </div>
 
-    <div class="card shadow-sm mb-4">
-    <div class="card-header">
-        <h4 class="mb-0">Locker Assignment History</h4>
-    </div>
+<!-- Locker Assignment History -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Locker Assignment History</div>
 
     <div class="card-body">
         @if($lockerAssignments->count() > 0)
-        <div class="table-responsive">
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Assignment ID</th>
-                        <th>Warehouse</th>
-                        <th>Locker Code</th>
-                        <th>Inventory Item</th>
-                        <th>Quantity Assigned</th>
-                        <th>Occupied Volume (m³)</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    @foreach($lockerAssignments as $assignment)
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
                         <tr>
-                            <td>{{ $assignment->id }}</td>
-                            <td>{{ $assignment->locker->warehouse->name }}</td>
-                            <td>{{ $assignment->locker->locker_code }}</td>
-                            <td>{{ $assignment->inventory->item_name }}</td>
-                            <td>
-                                {{ $assignment->quantity_assigned }}
-                                {{ $assignment->inventory->unit }}
-                            </td>
-                            <td>
-                                {{ number_format(
-                                    $assignment->quantity_assigned * $assignment->inventory->volume_per_unit,
-                                    3
-                                ) }}
-                            </td>
+                            <th>Assignment ID</th>
+                            <th>Warehouse</th>
+                            <th>Locker Code</th>
+                            <th>Inventory Item</th>
+                            <th>Quantity Assigned</th>
+                            <th>Occupied Volume (m³)</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-         </div>
+                    </thead>
+
+                    <tbody>
+                        @foreach($lockerAssignments as $assignment)
+                            <tr>
+                                <td>{{ $assignment->id }}</td>
+                                <td>{{ $assignment->locker->warehouse->name }}</td>
+                                <td>{{ $assignment->locker->locker_code }}</td>
+                                <td>{{ $assignment->inventory->item_name }}</td>
+                                <td>
+                                    {{ $assignment->quantity_assigned }}
+                                    {{ $assignment->inventory->unit }}
+                                </td>
+                                <td>
+                                    {{ number_format(
+                                        $assignment->quantity_assigned *
+                                        $assignment->inventory->volume_per_unit,
+                                        3
+                                    ) }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
         @else
-            <p class="text-muted">No locker assignments recorded yet.</p>
+            <p class="empty-message">No locker assignments recorded yet.</p>
         @endif
     </div>
 </div>
 
-          <div class="card shadow-sm p-4 mt-4">
+<!-- Incoming Asset History -->
+<div class="card warehouse-section shadow-sm">
+    <div class="card-header">Incoming Asset History</div>
 
-        <h4 class="mb-3">Incoming Asset History</h4>
-
+    <div class="card-body">
         @if($incomingAssets->isEmpty())
 
-            <p class="text-muted">No incoming assets have been recorded yet.</p>
+            <p class="empty-message">No incoming assets have been recorded yet.</p>
 
         @else
 
-            <table class="table table-bordered">
-
-                <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Warehouse</th>
-                        <th>Item Name</th>
-                        <th>Quantity Received</th>
-                        <th>Source</th>
-                        <th>Received Date</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @foreach($incomingAssets as $asset)
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
                         <tr>
-                            <td>{{ $asset->id }}</td>
-                            <td>{{ $asset->inventory->warehouse->name }}</td>
-                            <td>{{ $asset->inventory->item_name }}</td>
-                            <td>{{ $asset->quantity_received }} {{ $asset->inventory->unit }}</td>
-                            <td>{{ $asset->source }}</td>
-                            <td>{{ $asset->received_at->format('d M Y, h:i A') }}</td>
+                            <th>ID</th>
+                            <th>Warehouse</th>
+                            <th>Item Name</th>
+                            <th>Quantity Received</th>
+                            <th>Source</th>
+                            <th>Received Date</th>
                         </tr>
-                    @endforeach
+                    </thead>
 
-                </tbody>
-
-            </table>
+                    <tbody>
+                        @foreach($incomingAssets as $asset)
+                            <tr>
+                                <td>{{ $asset->id }}</td>
+                                <td>{{ $asset->inventory->warehouse->name }}</td>
+                                <td>{{ $asset->inventory->item_name }}</td>
+                                <td>
+                                    {{ $asset->quantity_received }}
+                                    {{ $asset->inventory->unit }}
+                                </td>
+                                <td>{{ $asset->source }}</td>
+                                <td>{{ $asset->received_at->format('d M Y, h:i A') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
         @endif
-
     </div>
-
 </div>
 
 @endsection
