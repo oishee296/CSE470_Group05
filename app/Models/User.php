@@ -13,6 +13,7 @@ class User extends Authenticatable
 
     public const ROLE_CITIZEN = 'citizen';
     public const ROLE_DONOR = 'donor';
+    public const ROLE_CORPORATE_DONOR = 'corporate_donor';
     public const ROLE_LOGISTICS = 'logistics_manager';
     public const ROLE_ADMIN = 'admin';
 
@@ -50,6 +51,10 @@ class User extends Authenticatable
 
     public function donations(): HasMany
     {
-    return $this->hasMany(Donation::class);
+        return $this->hasMany(Donation::class);
+    }
+    public function corporateProfile(): HasOne
+    {
+        return $this->hasOne(CorporateProfile::class);
     }
 }

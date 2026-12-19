@@ -7,6 +7,8 @@ use App\Http\Controllers\FamilyProfileController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ShelterController;
 use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\CorporateController;
+use App\Http\Controllers\CorporateApprovalController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -94,3 +96,33 @@ Route::middleware(['auth', 'role:donor'])->group(function () {
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
 });
+
+
+// ---------- R8: Corporate Donor Dashboard ----------
+
+// Corporate applicant pages.
+Route::middleware(['auth', 'role:corporate_donor'])->group(function () {
+
+    Route::get('/corporate/pending', [CorporateController::class, 'pending'])
+        ->name('corporate.pending');
+
+    Route::get('/corporate/dashboard', [CorporateController::class, 'dashboard'])
+        ->name('corporate.dashboard');
+
+});
+
+// Admin corporate application management.
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin/corporate')
+    ->name('admin.corporate.')
+    ->group(function () {
+
+        Route::get('/applications', [CorporateApprovalController::class, 'index'])
+            ->name('index');
+
+        Route::post('/{profile}/approve', [CorporateApprovalController::class, 'approve'])
+            ->name('approve');
+
+        Route::post('/{profile}/reject', [CorporateApprovalController::class, 'reject'])
+            ->name('reject');
+    });
