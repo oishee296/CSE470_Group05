@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 class CorporateController extends Controller
 {
     // Show the pending approval page.
@@ -15,7 +13,6 @@ class CorporateController extends Controller
             abort(404);
         }
 
-        // If already approved, send the user to the dashboard.
         if ($profile->status === 'approved') {
             return redirect()->route('corporate.dashboard');
         }
@@ -29,10 +26,37 @@ class CorporateController extends Controller
         $user = auth()->user();
         $profile = $user->corporateProfile;
 
+        // Only approved corporate donors can access this dashboard.
         if (!$profile || $profile->status !== 'approved') {
             return redirect()->route('corporate.pending');
         }
 
-        return view('corporate.dashboard', compact('profile'));
+        // Retrieve this corporate donor's donations and their items.
+        $donations = $user->donations()
+            ->with('items')
+            ->orderByDesc('donation_date')
+            ->orderByDesc('created_at')
+            ->get();
+
+        // Calculate total number of donations.
+        $totalDonations = $donations->count();
+
+        // Calculate total quantity of all donated items.
+        $totalQuantity = $donations->sum(function ($donation) {
+            return $donation->items->sum('quantity');
+        });
+
+        // Count the total number of item entries.
+        $totalItemEntries = $donations->sum(function ($donation) {
+            return $donation->items->count();
+        });
+
+        return view('corporate.dashboard', compact(
+            'profile',
+            'donations',
+            'totalDonations',
+            'totalQuantity',
+            'totalItemEntries'
+        ));
     }
 }

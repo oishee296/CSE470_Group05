@@ -90,13 +90,41 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+
             $request->session()->regenerate();
 
+            $user = Auth::user();
+
+            // Corporate donor redirection
+            if ($user->role === User::ROLE_CORPORATE_DONOR) {
+
+                $profile = $user->corporateProfile;
+
+                if (!$profile) {
+                    Auth::logout();
+
+                    return redirect()->route('login')
+                        ->withErrors([
+                            'email' => 'Corporate profile not found.',
+                        ]);
+                }
+
+                if ($profile->status === 'approved') {
+                    return redirect()->route('corporate.dashboard');
+                }
+
+                // Pending and rejected applicants
+                return redirect()->route('corporate.pending');
+            }
+
+            // All other users go to the general dashboard.
             return redirect()->intended(route('dashboard'));
         }
 
         return back()
-            ->withErrors(['email' => 'Invalid email or password.'])
+            ->withErrors([
+                'email' => 'Invalid email or password.',
+            ])
             ->onlyInput('email');
     }
 
@@ -110,3 +138,4 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 }
+
