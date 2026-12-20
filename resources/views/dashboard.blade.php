@@ -1,11 +1,16 @@
+
 @extends('layouts.app')
+
 @section('title', 'Dashboard')
+
 @section('content')
 <h3>Welcome, {{ auth()->user()->name }}</h3>
 <p class="text-muted">Role: {{ str_replace('_', ' ', auth()->user()->role) }}</p>
 
 <div class="row g-3">
+
     @if (auth()->user()->role === 'citizen')
+
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -15,6 +20,7 @@
                 </div>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -24,6 +30,7 @@
                 </div>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -33,7 +40,9 @@
                 </div>
             </div>
         </div>
+
     @elseif (auth()->user()->role === 'logistics_manager')
+
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -43,7 +52,9 @@
                 </div>
             </div>
         </div>
+
     @elseif (auth()->user()->role === 'donor')
+
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -53,8 +64,30 @@
                 </div>
             </div>
         </div>
+
+    @elseif (auth()->user()->role === 'admin')
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Corporate Donor Management</h5>
+                    <p>Review corporate donor registration applications and approve or reject them.</p>
+                    <a href="{{ route('admin.corporate.index') }}" class="btn btn-danger">
+                        Manage Corporate Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+
     @else
-        <div class="col-12"><div class="alert alert-info">Your role's features will appear here as they are built.</div></div>
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                Your role's features will appear here as they are built.
+            </div>
+        </div>
+
     @endif
+
 </div>
 @endsection
