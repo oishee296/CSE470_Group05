@@ -11,6 +11,7 @@
 
     {{-- Dashboard Navigation --}}
     <div class="mt-3 mb-4">
+
         <a href="{{ route('donations.create') }}" class="btn btn-success">
             + Register a Donation
         </a>
@@ -18,6 +19,53 @@
         <a href="{{ route('donations.index') }}" class="btn btn-primary">
             View All Donations
         </a>
+
+        {{-- Annual Statement PDF Export --}}
+        <form
+            action="{{ route('corporate.annual-statement') }}"
+            method="GET"
+            class="d-inline-flex align-items-center gap-2 mt-2"
+        >
+
+            <label for="year" class="fw-bold">
+                Annual Statement:
+            </label>
+
+            <select name="year" id="year" class="form-select">
+
+                @php
+                    $availableYears = $donations
+                        ->pluck('donation_date')
+                        ->filter()
+                        ->map(function ($date) {
+                            return $date->format('Y');
+                        })
+                        ->unique()
+                        ->sortDesc();
+                @endphp
+
+                @forelse ($availableYears as $year)
+
+                    <option value="{{ $year }}">
+                        {{ $year }}
+                    </option>
+
+                @empty
+
+                    <option value="{{ now()->year }}">
+                        {{ now()->year }}
+                    </option>
+
+                @endforelse
+
+            </select>
+
+            <button type="submit" class="btn btn-dark">
+                Export PDF
+            </button>
+
+        </form>
+
     </div>
 
     {{-- Company Information --}}
@@ -53,29 +101,56 @@
 
     <div class="row g-3">
 
-        <div class="col-md-4">
+        {{-- Total Donations --}}
+        <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
+
                     <h6 class="text-muted">Total Donations</h6>
+
                     <h2>{{ $totalDonations }}</h2>
+
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
+        {{-- Total Item Entries --}}
+        <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
+
                     <h6 class="text-muted">Total Item Entries</h6>
+
                     <h2>{{ $totalItemEntries }}</h2>
+
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
+        {{-- Total Quantity --}}
+        <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
+
                     <h6 class="text-muted">Total Quantity Donated</h6>
+
                     <h2>{{ $totalQuantity }}</h2>
+
+                </div>
+            </div>
+        </div>
+
+        {{-- Total Contribution Value --}}
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h6 class="text-muted">Total Contribution Value</h6>
+
+                    <h2>
+                        ৳{{ number_format((float) $totalContributionValue, 2) }}
+                    </h2>
+
                 </div>
             </div>
         </div>
@@ -103,12 +178,16 @@
                     <table class="table table-bordered table-striped">
 
                         <thead class="table-dark">
+
                             <tr>
                                 <th>Receipt Number</th>
                                 <th>Donation Date</th>
                                 <th>Items Donated</th>
                                 <th>Total Quantity</th>
+                                <th>Donation Value (৳)</th>
+                                <th>Receipt</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -128,6 +207,7 @@
                                     </td>
 
                                     <td>
+
                                         @foreach ($donation->items as $item)
 
                                             <div>
@@ -137,10 +217,29 @@
                                             </div>
 
                                         @endforeach
+
                                     </td>
 
                                     <td>
                                         {{ $donation->items->sum('quantity') }}
+                                    </td>
+
+                                    <td>
+                                        ৳{{ number_format(
+                                            (float) $donation->items->sum('total_price'),
+                                            2
+                                        ) }}
+                                    </td>
+
+                                    <td>
+
+                                        <a
+                                            href="{{ route('donations.receipt', $donation->id) }}"
+                                            class="btn btn-sm btn-success"
+                                        >
+                                            View Receipt
+                                        </a>
+
                                     </td>
 
                                 </tr>

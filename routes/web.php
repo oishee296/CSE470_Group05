@@ -107,6 +107,8 @@ Route::middleware(['auth', 'role:corporate_donor'])->group(function () {
 
     Route::get('/corporate/dashboard', [CorporateController::class, 'dashboard'])
         ->name('corporate.dashboard');
+    Route::get('/corporate/annual-statement', [CorporateController::class, 'annualStatement'])
+    ->name('corporate.annual-statement');
 
 });
 
