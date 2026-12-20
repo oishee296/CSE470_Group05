@@ -78,6 +78,7 @@
                     name="received_at"
                     class="form-control"
                     value="{{ old('received_at') }}"
+                    min="{{ now()->format('Y-m-d\TH:i') }}"
                     required
                 >
 
