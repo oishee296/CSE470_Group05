@@ -9,8 +9,19 @@
 
     <h2>Corporate Donor Dashboard</h2>
 
+    {{-- Dashboard Navigation --}}
+    <div class="mt-3 mb-4">
+        <a href="{{ route('donations.create') }}" class="btn btn-success">
+            + Register a Donation
+        </a>
+
+        <a href="{{ route('donations.index') }}" class="btn btn-primary">
+            View All Donations
+        </a>
+    </div>
+
     {{-- Company Information --}}
-    <div class="card shadow-sm mt-4">
+    <div class="card shadow-sm mt-3">
         <div class="card-body">
 
             <h4>{{ $profile->company_name }}</h4>
@@ -72,7 +83,7 @@
     </div>
 
     {{-- Donation History --}}
-    <div class="card shadow-sm mt-4">
+    <div class="card shadow-sm mt-4 mb-4">
 
         <div class="card-body">
 
