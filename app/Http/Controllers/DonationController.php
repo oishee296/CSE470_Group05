@@ -5,35 +5,51 @@ namespace App\Http\Controllers;
 use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Redirect;
 
 class DonationController extends Controller
 {
-    // Show all registered donations. This is the R6 tracking lane.
-public function index(Request $request)
-{
-    $this->checkCorporateApproval($request);
-    $donations = $request->user()
-        ->donations()
-        ->with('items')
-        ->latest()
-        ->paginate(10);
+    // Check whether a corporate donor has been approved.
+    private function checkCorporateApproval(Request $request)
+    {
+        if ($request->user()->role === 'corporate_donor') {
 
-    return view('donations.index', compact('donations'));
-}
+            $profile = $request->user()->corporateProfile;
 
-    // Show the form used by a humanitarian donor.
+            if (!$profile || $profile->status !== 'approved') {
+                abort(403, 'Your corporate account must be approved before making donations.');
+            }
+        }
+    }
+
+    // Show all registered donations.
+    public function index(Request $request)
+    {
+        $this->checkCorporateApproval($request);
+
+        $donations = $request->user()
+            ->donations()
+            ->with('items')
+            ->latest()
+            ->paginate(10);
+
+        return view('donations.index', compact('donations'));
+    }
+
+    // Show the donation form.
     public function create(Request $request)
     {
         $this->checkCorporateApproval($request);
+
         return view('donations.form');
     }
 
-    // Validate and save one donation with its item rows.
+    // Validate and save a donation with its item rows.
     public function store(Request $request)
     {
         $this->checkCorporateApproval($request);
+
         $validated = $request->validate([
+
             'donor_name' => 'required|string|max:255',
             'donor_email' => 'nullable|email|max:255',
             'donor_phone' => 'nullable|string|max:30',
@@ -42,14 +58,21 @@ public function index(Request $request)
             'notes' => 'nullable|string|max:2000',
 
             'items' => 'required|array|min:1',
+
             'items.*.item_name' => 'required|string|max:255',
+
             'items.*.quantity' => 'required|integer|min:1',
+
             'items.*.unit' => 'required|string|max:50',
+
+            'items.*.unit_price' => 'required|numeric|gt:0|max:9999999999.99',
         ]);
 
-        // A transaction makes sure the donation and all its items are saved together.
         $userId = $request->user()->id;
+
         $donation = DB::transaction(function () use ($validated, $userId) {
+
+            // Create the main donation record.
             $donation = Donation::create([
                 'user_id' => $userId,
                 'donor_name' => $validated['donor_name'],
@@ -60,7 +83,7 @@ public function index(Request $request)
                 'notes' => $validated['notes'] ?? null,
             ]);
 
-            // Generate a readable receipt number after Laravel has created the ID.
+            // Generate the receipt number.
             $receiptNumber = 'SHARE-R6-' . now()->format('Ymd') . '-' . str_pad(
                 (string) $donation->id,
                 6,
@@ -68,14 +91,26 @@ public function index(Request $request)
                 STR_PAD_LEFT
             );
 
-            $donation->update(['receipt_number' => $receiptNumber]);
+            $donation->update([
+                'receipt_number' => $receiptNumber
+            ]);
 
-            // Save each item under this donation.
+            // Save each donated item with its calculated price.
             foreach ($validated['items'] as $item) {
+
+                $quantity = (int) $item['quantity'];
+
+                $unitPrice = round((float) $item['unit_price'], 2);
+
+                // Calculate total on the server.
+                $totalPrice = round($quantity * $unitPrice, 2);
+
                 $donation->items()->create([
                     'item_name' => $item['item_name'],
-                    'quantity' => $item['quantity'],
+                    'quantity' => $quantity,
                     'unit' => $item['unit'],
+                    'unit_price' => $unitPrice,
+                    'total_price' => $totalPrice,
                 ]);
             }
 
@@ -89,28 +124,17 @@ public function index(Request $request)
 
     // Show the receipt for one donation.
     public function receipt(Request $request, Donation $donation)
-{
-    $this->checkCorporateApproval($request);
-    abort_unless(
-        (int) $donation->user_id === (int) $request->user()->id,
-        403
-    );
+    {
+        $this->checkCorporateApproval($request);
 
-    $donation->load('items');
+        // Users can only view their own receipts.
+        abort_unless(
+            (int) $donation->user_id === (int) $request->user()->id,
+            403
+        );
 
-    return view('donations.receipt', compact('donation'));
-}
+        $donation->load('items');
 
-private function checkCorporateApproval(Request $request)
-{
-    if ($request->user()->role === 'corporate_donor') {
-
-        $profile = $request->user()->corporateProfile;
-
-        if (!$profile || $profile->status !== 'approved') {
-            abort(403, 'Your corporate account must be approved before making donations.');
-        }
+        return view('donations.receipt', compact('donation'));
     }
-}
-
 }
