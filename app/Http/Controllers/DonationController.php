@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redirect;
 
 class DonationController extends Controller
 {
     // Show all registered donations. This is the R6 tracking lane.
 public function index(Request $request)
 {
+    $this->checkCorporateApproval($request);
     $donations = $request->user()
         ->donations()
         ->with('items')
@@ -21,14 +23,16 @@ public function index(Request $request)
 }
 
     // Show the form used by a humanitarian donor.
-    public function create()
+    public function create(Request $request)
     {
+        $this->checkCorporateApproval($request);
         return view('donations.form');
     }
 
     // Validate and save one donation with its item rows.
     public function store(Request $request)
     {
+        $this->checkCorporateApproval($request);
         $validated = $request->validate([
             'donor_name' => 'required|string|max:255',
             'donor_email' => 'nullable|email|max:255',
@@ -86,6 +90,7 @@ public function index(Request $request)
     // Show the receipt for one donation.
     public function receipt(Request $request, Donation $donation)
 {
+    $this->checkCorporateApproval($request);
     abort_unless(
         (int) $donation->user_id === (int) $request->user()->id,
         403
@@ -95,4 +100,17 @@ public function index(Request $request)
 
     return view('donations.receipt', compact('donation'));
 }
+
+private function checkCorporateApproval(Request $request)
+{
+    if ($request->user()->role === 'corporate_donor') {
+
+        $profile = $request->user()->corporateProfile;
+
+        if (!$profile || $profile->status !== 'approved') {
+            abort(403, 'Your corporate account must be approved before making donations.');
+        }
+    }
+}
+
 }

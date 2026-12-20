@@ -83,7 +83,8 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
 });
 
 // ---------- R6: Supply Donation Logistics ----------
-Route::middleware(['auth', 'role:donor'])->group(function () {
+Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
+
     Route::get('/donations', [DonationController::class, 'index'])
         ->name('donations.index');
 
@@ -96,8 +97,6 @@ Route::middleware(['auth', 'role:donor'])->group(function () {
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
 });
-
-
 // ---------- R8: Corporate Donor Dashboard ----------
 
 // Corporate applicant pages.
