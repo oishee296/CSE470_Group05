@@ -4,145 +4,231 @@
 @section('title', 'Edit Campaign')
 
 @section('content')
-
 <div class="container mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Edit Campaign</h2>
-
-        <a href="{{ route('campaigns.show', $campaign->id) }}"
-           class="btn btn-secondary">
-            Back to Campaign
-        </a>
-    </div>
+    <h2 class="mb-4">Edit Campaign</h2>
 
     <div class="card shadow-sm">
-        <div class="card-body">
+        <div class="card-body p-4">
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <strong>Please fix these errors:</strong>
-                    <ul class="mb-0 mt-2">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form action="{{ route('campaigns.update', $campaign->id) }}"
-                  method="POST">
-
+            <form action="{{ route('campaigns.update', $campaign->id) }}" method="POST">
                 @csrf
                 @method('PUT')
 
+                <h5 class="mb-3">Campaign Information</h5>
+
                 <div class="mb-3">
                     <label class="form-label">Campaign Title</label>
-                    <input type="text"
-                           name="title"
-                           class="form-control"
-                           value="{{ old('title', $campaign->title) }}"
-                           required>
+                    <input
+                        type="text"
+                        name="title"
+                        class="form-control"
+                        value="{{ old('title', $campaign->title) }}"
+                        required
+                    >
+                    @error('title')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Description</label>
-                    <textarea name="description"
-                              class="form-control"
-                              rows="4"
-                              required>{{ old('description', $campaign->description) }}</textarea>
-                </div>
-
-                <hr>
-
-                <h5>Disaster Location</h5>
-
-                <div class="mb-3">
-                    <label class="form-label">Disaster</label>
-
-                    <select name="disaster_id"
-                            id="disaster_id"
-                            class="form-select"
-                            required>
-
-                        @foreach ($disasters as $disaster)
-                            <option value="{{ $disaster->id }}"
-                                {{ old('disaster_id', $campaign->disaster_id) == $disaster->id ? 'selected' : '' }}>
-                                {{ $disaster->name }} ({{ $disaster->type }})
-                            </option>
-                        @endforeach
-
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Affected Zone</label>
-
-                    <select name="zone_id"
-                            id="zone_id"
-                            class="form-select"
-                            required>
-
-                        <option value="">Choose a zone</option>
-
-                    </select>
-                </div>
-
-                <hr>
-
-                <h5>Resource Collection Target</h5>
-
-                <div class="mb-3">
-                    <label class="form-label">Resource Name</label>
-                    <input type="text"
-                           name="resource_name"
-                           class="form-control"
-                           value="{{ old('resource_name', $campaign->resource_name) }}"
-                           required>
+                    <label class="form-label">Campaign Description</label>
+                    <textarea
+                        name="description"
+                        class="form-control"
+                        rows="4"
+                        required
+                    >{{ old('description', $campaign->description) }}</textarea>
+                    @error('description')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="row">
-
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Target Quantity</label>
-                        <input type="number"
-                               name="target_quantity"
-                               class="form-control"
-                               min="1"
-                               value="{{ old('target_quantity', $campaign->target_quantity) }}"
-                               required>
+                        <label class="form-label">Disaster</label>
+
+                        <select
+                            name="disaster_id"
+                            id="disaster_id"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">Select a disaster</option>
+
+                            @foreach ($disasters as $disaster)
+                                <option
+                                    value="{{ $disaster->id }}"
+                                    {{ old('disaster_id', $campaign->disaster_id) == $disaster->id ? 'selected' : '' }}
+                                >
+                                    {{ $disaster->name }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('disaster_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Unit</label>
-                        <input type="text"
-                               name="unit"
-                               class="form-control"
-                               value="{{ old('unit', $campaign->unit) }}"
-                               required>
-                    </div>
+                        <label class="form-label">Affected Zone</label>
 
+                        <select
+                            name="zone_id"
+                            id="zone_id"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">Select a zone</option>
+                        </select>
+
+                        @error('zone_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label">Deadline</label>
-                    <input type="date"
-                           name="deadline"
-                           class="form-control"
-                           min="{{ now()->format('Y-m-d') }}"
-                           value="{{ old('deadline', $campaign->deadline->format('Y-m-d')) }}"
-                           required>
+                    <label class="form-label">Collection Deadline</label>
+
+                    <input
+                        type="date"
+                        name="deadline"
+                        class="form-control"
+                        min="{{ date('Y-m-d') }}"
+                        value="{{ old('deadline', $campaign->deadline->format('Y-m-d')) }}"
+                        required
+                    >
+
+                    @error('deadline')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <button type="submit" class="btn btn-danger">
-                    Update Campaign
-                </button>
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Resource Items and Targets</h5>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        id="addItem"
+                    >
+                        + Add Another Item
+                    </button>
+                </div>
+
+                <p class="text-muted">
+                    Edit existing resources, add new ones, or remove unwanted items.
+                </p>
+
+                @php
+                    $items = old('items', $campaign->items->map(function ($item) {
+                        return [
+                            'resource_name' => $item->resource_name,
+                            'target_quantity' => $item->target_quantity,
+                            'unit' => $item->unit,
+                        ];
+                    })->toArray());
+
+                    $nextItemIndex = empty($items)
+                        ? 0
+                        : max(array_keys($items)) + 1;
+                @endphp
+
+                <div id="itemsContainer">
+
+                    @foreach ($items as $index => $item)
+                        <div class="resource-item border rounded p-3 mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <strong>Resource Item</strong>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-danger btn-sm removeItem"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label">Resource Name</label>
+
+                                    <input
+                                        type="text"
+                                        name="items[{{ $index }}][resource_name]"
+                                        class="form-control"
+                                        value="{{ $item['resource_name'] ?? '' }}"
+                                        required
+                                    >
+
+                                    @error("items.$index.resource_name")
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label">Target Quantity</label>
+
+                                    <input
+                                        type="number"
+                                        name="items[{{ $index }}][target_quantity]"
+                                        class="form-control"
+                                        min="1"
+                                        value="{{ $item['target_quantity'] ?? '' }}"
+                                        required
+                                    >
+
+                                    @error("items.$index.target_quantity")
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label">Unit</label>
+
+                                    <input
+                                        type="text"
+                                        name="items[{{ $index }}][unit]"
+                                        class="form-control"
+                                        value="{{ $item['unit'] ?? '' }}"
+                                        required
+                                    >
+
+                                    @error("items.$index.unit")
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                            </div>
+                        </div>
+                    @endforeach
+
+                </div>
+
+                @error('items')
+                    <div class="text-danger mb-3">{{ $message }}</div>
+                @enderror
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-danger">
+                        Update Campaign
+                    </button>
+
+                    <a href="{{ route('campaigns.index') }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
 
             </form>
 
         </div>
     </div>
-
 </div>
 
 <script>
@@ -151,47 +237,117 @@
     const disasterSelect = document.getElementById('disaster_id');
     const zoneSelect = document.getElementById('zone_id');
 
-    const oldZoneId = "{{ old('zone_id', $campaign->zone_id) }}";
+    const oldZoneId = @json(old('zone_id', $campaign->zone_id));
 
-    function updateZones() {
-
-        const selectedDisasterId = disasterSelect.value;
-
-        zoneSelect.innerHTML =
-            '<option value="">Choose a zone</option>';
+    function updateZones(selectedZone = '') {
+        zoneSelect.innerHTML = '<option value="">Select a zone</option>';
 
         const selectedDisaster = disasters.find(
-            disaster => disaster.id == selectedDisasterId
+            disaster => disaster.id == disasterSelect.value
         );
 
         if (selectedDisaster && selectedDisaster.zones) {
-
             selectedDisaster.zones.forEach(zone => {
-
                 const option = document.createElement('option');
 
                 option.value = zone.id;
-
                 option.textContent =
-                    zone.area_name + ' - ' +
+                    zone.area_name + ', ' +
                     zone.sub_district + ', ' +
                     zone.district;
 
-                if (zone.id == oldZoneId) {
+                if (zone.id == selectedZone) {
                     option.selected = true;
                 }
 
                 zoneSelect.appendChild(option);
-
             });
-
         }
     }
 
-    disasterSelect.addEventListener('change', updateZones);
+    disasterSelect.addEventListener('change', function () {
+        updateZones();
+    });
 
-    updateZones();
+    updateZones(oldZoneId);
+
+    // Add and remove resource items
+    const itemsContainer = document.getElementById('itemsContainer');
+    const addItemButton = document.getElementById('addItem');
+
+    let itemIndex = {{ $nextItemIndex }};
+
+    addItemButton.addEventListener('click', function () {
+        const newItem = document.createElement('div');
+
+        newItem.className = 'resource-item border rounded p-3 mb-3';
+
+        newItem.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <strong>Resource Item</strong>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm removeItem"
+                >
+                    Remove
+                </button>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Resource Name</label>
+                    <input
+                        type="text"
+                        name="items[${itemIndex}][resource_name]"
+                        class="form-control"
+                        placeholder="e.g. Drinking Water"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Target Quantity</label>
+                    <input
+                        type="number"
+                        name="items[${itemIndex}][target_quantity]"
+                        class="form-control"
+                        min="1"
+                        placeholder="e.g. 500"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Unit</label>
+                    <input
+                        type="text"
+                        name="items[${itemIndex}][unit]"
+                        class="form-control"
+                        placeholder="e.g. Bottles"
+                        required
+                    >
+                </div>
+
+            </div>
+        `;
+
+        itemsContainer.appendChild(newItem);
+        itemIndex++;
+    });
+
+    itemsContainer.addEventListener('click', function (event) {
+        if (event.target.classList.contains('removeItem')) {
+            const allItems = document.querySelectorAll('.resource-item');
+
+            if (allItems.length > 1) {
+                event.target.closest('.resource-item').remove();
+            } else {
+                alert('A campaign must have at least one resource item.');
+            }
+        }
+    });
 </script>
 
 @endsection
-

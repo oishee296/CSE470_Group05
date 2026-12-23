@@ -42,4 +42,8 @@ class Campaign extends Model
     {
         return $this->belongsTo(Zone::class);
     }
+    public function items()
+    {
+        return $this->hasMany(CampaignItem::class);
+    }
 }

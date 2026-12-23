@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Campaign;
+use App\Models\CampaignItem;
 use App\Models\Disaster;
 use App\Models\Zone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CampaignController extends Controller
 {
-    // Ensure only donors can create or manage campaigns
+    // Only donors can manage campaigns
     private function ensureDonor()
     {
         abort_unless(
@@ -22,7 +24,7 @@ class CampaignController extends Controller
     // Display all active campaigns
     public function index()
     {
-        $campaigns = Campaign::with(['user', 'disaster', 'zone'])
+        $campaigns = Campaign::with(['user', 'disaster', 'zone', 'items'])
             ->where('status', 'active')
             ->latest()
             ->get();
@@ -42,7 +44,7 @@ class CampaignController extends Controller
         return view('campaigns.create', compact('disasters'));
     }
 
-    // Store a new campaign
+    // Store a new campaign with multiple resource items
     public function store(Request $request)
     {
         $this->ensureDonor();
@@ -52,13 +54,15 @@ class CampaignController extends Controller
             'description' => 'required|string|max:3000',
             'disaster_id' => 'required|exists:disasters,id',
             'zone_id' => 'required|exists:zones,id',
-            'resource_name' => 'required|string|max:255',
-            'target_quantity' => 'required|integer|min:1',
-            'unit' => 'required|string|max:50',
             'deadline' => 'required|date|after_or_equal:today',
+
+            'items' => 'required|array|min:1',
+            'items.*.resource_name' => 'required|string|max:255',
+            'items.*.target_quantity' => 'required|integer|min:1',
+            'items.*.unit' => 'required|string|max:50',
         ]);
 
-        // Ensure the selected zone belongs to the selected disaster
+        // Check that the zone belongs to the selected disaster
         $zone = Zone::where('id', $validated['zone_id'])
             ->where('disaster_id', $validated['disaster_id'])
             ->first();
@@ -71,18 +75,27 @@ class CampaignController extends Controller
                 ->withInput();
         }
 
-        Campaign::create([
-            'user_id' => auth()->id(),
-            'disaster_id' => $validated['disaster_id'],
-            'zone_id' => $validated['zone_id'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'resource_name' => $validated['resource_name'],
-            'target_quantity' => $validated['target_quantity'],
-            'unit' => $validated['unit'],
-            'deadline' => $validated['deadline'],
-            'status' => 'active',
-        ]);
+        // Save campaign and its items together
+        DB::transaction(function () use ($validated) {
+
+            $campaign = Campaign::create([
+                'user_id' => auth()->id(),
+                'disaster_id' => $validated['disaster_id'],
+                'zone_id' => $validated['zone_id'],
+                'title' => $validated['title'],
+                'description' => $validated['description'],
+                'deadline' => $validated['deadline'],
+                'status' => 'active',
+            ]);
+
+            foreach ($validated['items'] as $item) {
+                $campaign->items()->create([
+                    'resource_name' => $item['resource_name'],
+                    'target_quantity' => $item['target_quantity'],
+                    'unit' => $item['unit'],
+                ]);
+            }
+        });
 
         return redirect()
             ->route('campaigns.index')
@@ -92,38 +105,38 @@ class CampaignController extends Controller
     // Show one campaign
     public function show(Campaign $campaign)
     {
-        $campaign->load(['user', 'disaster', 'zone']);
+        $campaign->load(['user', 'disaster', 'zone', 'items']);
 
         return view('campaigns.show', compact('campaign'));
     }
 
-    // Show edit form (only donor creator can edit)
+    // Show edit form
     public function edit(Campaign $campaign)
     {
         $this->ensureDonor();
 
         abort_unless(
             (int) $campaign->user_id === (int) auth()->id(),
-            403,
-            'You can only edit your own campaigns.'
+            403
         );
 
         $disasters = Disaster::where('status', 'Active')
             ->with('zones')
             ->get();
 
+        $campaign->load('items');
+
         return view('campaigns.edit', compact('campaign', 'disasters'));
     }
 
-    // Update campaign (only donor creator can update)
+    // Update campaign and its resource items
     public function update(Request $request, Campaign $campaign)
     {
         $this->ensureDonor();
 
         abort_unless(
             (int) $campaign->user_id === (int) auth()->id(),
-            403,
-            'You can only update your own campaigns.'
+            403
         );
 
         $validated = $request->validate([
@@ -131,13 +144,14 @@ class CampaignController extends Controller
             'description' => 'required|string|max:3000',
             'disaster_id' => 'required|exists:disasters,id',
             'zone_id' => 'required|exists:zones,id',
-            'resource_name' => 'required|string|max:255',
-            'target_quantity' => 'required|integer|min:1',
-            'unit' => 'required|string|max:50',
             'deadline' => 'required|date|after_or_equal:today',
+
+            'items' => 'required|array|min:1',
+            'items.*.resource_name' => 'required|string|max:255',
+            'items.*.target_quantity' => 'required|integer|min:1',
+            'items.*.unit' => 'required|string|max:50',
         ]);
 
-        // Ensure the selected zone belongs to the selected disaster
         $zone = Zone::where('id', $validated['zone_id'])
             ->where('disaster_id', $validated['disaster_id'])
             ->first();
@@ -150,22 +164,41 @@ class CampaignController extends Controller
                 ->withInput();
         }
 
-        $campaign->update($validated);
+        DB::transaction(function () use ($validated, $campaign) {
+
+            $campaign->update([
+                'disaster_id' => $validated['disaster_id'],
+                'zone_id' => $validated['zone_id'],
+                'title' => $validated['title'],
+                'description' => $validated['description'],
+                'deadline' => $validated['deadline'],
+            ]);
+
+            // Replace the old resource items with the updated ones
+            $campaign->items()->delete();
+
+            foreach ($validated['items'] as $item) {
+                $campaign->items()->create([
+                    'resource_name' => $item['resource_name'],
+                    'target_quantity' => $item['target_quantity'],
+                    'unit' => $item['unit'],
+                ]);
+            }
+        });
 
         return redirect()
             ->route('campaigns.index')
             ->with('success', 'Campaign updated successfully!');
     }
 
-    // Cancel campaign (only donor creator can cancel)
+    // Cancel campaign
     public function destroy(Campaign $campaign)
     {
         $this->ensureDonor();
 
         abort_unless(
             (int) $campaign->user_id === (int) auth()->id(),
-            403,
-            'You can only cancel your own campaigns.'
+            403
         );
 
         $campaign->update([
