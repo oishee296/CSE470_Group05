@@ -11,9 +11,16 @@ class DonationItem extends Model
         'item_name',
         'quantity',
         'unit',
+        'unit_price',
+        'total_price',
     ];
 
-    // Every donated item belongs to one donation record.
+    protected $casts = [
+        'quantity' => 'integer',
+        'unit_price' => 'decimal:2',
+        'total_price' => 'decimal:2',
+    ];
+
     public function donation(): BelongsTo
     {
         return $this->belongsTo(Donation::class);
