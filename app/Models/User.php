@@ -57,4 +57,8 @@ class User extends Authenticatable
     {
         return $this->hasOne(CorporateProfile::class);
     }
+    public function campaigns()
+    {
+        return $this->hasMany(Campaign::class);
+    }
 }

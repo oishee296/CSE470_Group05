@@ -9,6 +9,7 @@ use App\Http\Controllers\ShelterController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\CorporateController;
 use App\Http\Controllers\CorporateApprovalController;
+use App\Http\Controllers\CampaignController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -99,7 +100,7 @@ Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 });
 // ---------- R8: Corporate Donor Dashboard ----------
 
-// Corporate applicant pages.
+// R8 Corporate applicant pages.
 Route::middleware(['auth', 'role:corporate_donor'])->group(function () {
 
     Route::get('/corporate/pending', [CorporateController::class, 'pending'])
@@ -127,3 +128,33 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/{profile}/reject', [CorporateApprovalController::class, 'reject'])
             ->name('reject');
     });
+
+
+// ---------- R10: Campaign Creator ----------
+
+// Only donors can create and manage campaigns
+Route::middleware(['auth', 'role:donor'])->group(function () {
+    Route::get('/campaigns/create', [CampaignController::class, 'create'])
+        ->name('campaigns.create');
+
+    Route::post('/campaigns', [CampaignController::class, 'store'])
+        ->name('campaigns.store');
+
+    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])
+        ->name('campaigns.edit');
+
+    Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])
+        ->name('campaigns.update');
+
+    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])
+        ->name('campaigns.destroy');
+});
+
+// All logged-in users can browse campaigns
+Route::middleware('auth')->group(function () {
+    Route::get('/campaigns', [CampaignController::class, 'index'])
+        ->name('campaigns.index');
+
+    Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])
+        ->name('campaigns.show');
+});
