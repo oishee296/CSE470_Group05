@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Wishlist;
+use App\Models\WishlistItem;
+use App\Models\WarehouseHub;
+use App\Models\DonationItem;
+use App\Models\DonationItemMatch;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class WishlistController extends Controller
+{
+    // Show active warehouse wishlists to donors.
+    public function index()
+    {
+        $wishlists = Wishlist::with(['warehouse', 'items'])
+            ->where('status', 'active')
+            ->latest()
+            ->paginate(10);
+
+        return view('wishlist.index', compact('wishlists'));
+    }
+
+    // Show one wishlist and its requested items.
+    public function show(Wishlist $wishlist)
+    {
+        $wishlist->load(['warehouse', 'items']);
+
+        return view('wishlist.show', compact('wishlist'));
+    }
+
+    // Show the form for creating a wishlist.
+    public function create()
+    {
+        $warehouses = WarehouseHub::all();
+
+        return view('wishlist.create', compact('warehouses'));
+    }
+
+    // Save a new wishlist.
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'warehouse_id' => 'required|exists:warehouse_hubs,id',
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
+        ]);
+
+        Wishlist::create([
+            'warehouse_id' => $validated['warehouse_id'],
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'status' => 'active',
+        ]);
+
+        return redirect()
+            ->route('warehouse.index')
+            ->with('success', 'Warehouse wishlist created successfully!');
+    }
+
+    // Show the form for adding an item.
+    public function createItem(Wishlist $wishlist)
+    {
+        return view('wishlist.create-item', compact('wishlist'));
+    }
+
+    // Save a requested item.
+    public function storeItem(Request $request, Wishlist $wishlist)
+    {
+        $validated = $request->validate([
+            'item_name' => 'required|string|max:255',
+            'requested_quantity' => 'required|integer|min:1',
+            'unit' => 'required|string|max:50',
+            'urgency' => 'required|in:low,medium,high',
+        ]);
+
+        $wishlist->items()->create([
+            'item_name' => $validated['item_name'],
+            'requested_quantity' => $validated['requested_quantity'],
+            'fulfilled_quantity' => 0,
+            'unit' => $validated['unit'],
+            'urgency' => $validated['urgency'],
+        ]);
+
+        return redirect()
+            ->route('warehouse.index')
+            ->with('success', 'Wishlist item added successfully!');
+    }
+
+    // Show the donor's available donation items.
+    public function createMatch(Request $request, WishlistItem $item)
+    {
+        abort_unless($item->wishlist->status === 'active', 404);
+
+        $donationItems = DonationItem::whereHas('donation', function ($query) use ($request) {
+                $query->where('user_id', $request->user()->id);
+            })
+            ->where('item_name', $item->item_name)
+            ->where('unit', $item->unit)
+            ->with('donation')
+            ->get()
+            ->filter(function ($donationItem) {
+                return $donationItem->available_quantity > 0;
+            });
+
+        return view('wishlist.match', compact('item', 'donationItems'));
+    }
+
+    // Save a donation-to-wishlist match.
+    public function storeMatch(Request $request, WishlistItem $item)
+    {
+        $validated = $request->validate([
+            'donation_item_id' => 'required|integer|exists:donation_items,id',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        DB::transaction(function () use ($request, $item, $validated) {
+
+            // Lock the wishlist item to prevent simultaneous over-fulfillment.
+            $wishlistItem = WishlistItem::whereKey($item->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($wishlistItem->wishlist->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'quantity' => 'This wishlist is no longer active.',
+                ]);
+            }
+
+            // Make sure the donation belongs to the logged-in donor.
+            $donationItem = DonationItem::whereHas('donation', function ($query) use ($request) {
+                    $query->where('user_id', $request->user()->id);
+                })
+                ->whereKey($validated['donation_item_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Check item name and unit.
+            if (
+                strcasecmp(trim($donationItem->item_name), trim($wishlistItem->item_name)) !== 0 ||
+                strcasecmp(trim($donationItem->unit), trim($wishlistItem->unit)) !== 0
+            ) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'The donated item does not match this warehouse request.',
+                ]);
+            }
+
+            $alreadyMatched = DonationItemMatch::where('donation_item_id', $donationItem->id)
+                ->sum('quantity');
+
+            $availableQuantity = $donationItem->quantity - $alreadyMatched;
+
+            $fulfilledQuantity = DonationItemMatch::where('wishlist_item_id', $wishlistItem->id)
+                ->sum('quantity');
+
+            $remainingQuantity = $wishlistItem->requested_quantity - $fulfilledQuantity;
+
+            if ($validated['quantity'] > $availableQuantity) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'You do not have enough unmatched donated quantity.',
+                ]);
+            }
+
+            if ($validated['quantity'] > $remainingQuantity) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'The requested quantity exceeds the warehouse shortage.',
+                ]);
+            }
+
+            DonationItemMatch::create([
+                'donation_item_id' => $donationItem->id,
+                'wishlist_item_id' => $wishlistItem->id,
+                'quantity' => $validated['quantity'],
+            ]);
+        });
+
+        return redirect()
+            ->route('wishlists.show', $item->wishlist_id)
+            ->with('success', 'Donation successfully matched to the warehouse request!');
+    }
+}

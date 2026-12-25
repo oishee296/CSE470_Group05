@@ -22,4 +22,9 @@ class WarehouseHub extends Model
     {
         return $this->hasMany(StorageLocker::class, 'warehouse_id');
     }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class, 'warehouse_id');
+    }
 }
