@@ -14,6 +14,7 @@ use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignContributionController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\DonatedItemController;
+use App\Http\Controllers\FundController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -165,6 +166,37 @@ Route::middleware(['auth', 'role:donor'])->group(function () {
     Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
     Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
     Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+});
+
+// ---------- R7: Financial Pledge & Micro-Funding ----------
+
+// Public payment gateway callbacks (must not require login).
+Route::post('/funds/success', [FundController::class, 'success'])
+    ->name('funds.success');
+
+Route::post('/funds/fail', [FundController::class, 'fail'])
+    ->name('funds.fail');
+
+Route::post('/funds/cancel', [FundController::class, 'cancel'])
+    ->name('funds.cancel');
+
+Route::post('/funds/ipn', [FundController::class, 'ipn'])
+    ->name('funds.ipn');
+
+// Donor funding pages.
+Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
+
+    Route::get('/funds', [FundController::class, 'index'])
+        ->name('funds.index');
+
+    Route::get('/funds/create', [FundController::class, 'create'])
+        ->name('funds.create');
+
+    Route::post('/funds', [FundController::class, 'store'])
+        ->name('funds.store');
+
+    Route::get('/my-funds', [FundController::class, 'history'])
+        ->name('funds.history');
 });
 
 Route::get('/campaigns/{campaign}/contribute', [

@@ -1,4 +1,5 @@
- @extends('layouts.app')
+
+@extends('layouts.app')
 
 @section('title', 'Corporate Dashboard')
 
@@ -29,6 +30,15 @@
 
         <a href="{{ route('campaigns.index') }}" class="btn btn-danger">
             Browse Campaigns
+        </a>
+
+        {{-- R7 Financial Pledge & Micro-Funding --}}
+        <a href="{{ route('funds.index') }}" class="btn btn-success">
+            Financial Pledge & Micro-Funding
+        </a>
+
+        <a href="{{ route('funds.history') }}" class="btn btn-outline-success">
+            My Funding History
         </a>
 
         {{-- Annual Statement PDF Export --}}

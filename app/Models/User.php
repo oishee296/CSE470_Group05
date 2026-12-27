@@ -53,6 +53,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Donation::class);
     }
+    public function fundPledges(): HasMany
+    {
+        return $this->hasMany(FundPledge::class);
+    }
     public function corporateProfile(): HasOne
     {
         return $this->hasOne(CorporateProfile::class);

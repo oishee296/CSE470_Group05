@@ -1,4 +1,5 @@
- @extends('layouts.app')
+
+@extends('layouts.app')
 
 @section('title', 'Dashboard')
 
@@ -57,6 +58,7 @@
 
     @elseif (auth()->user()->role === 'donor')
 
+        {{-- Supply Donations --}}
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -67,6 +69,7 @@
             </div>
         </div>
 
+        {{-- Donated Items --}}
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -83,6 +86,7 @@
             </div>
         </div>
 
+        {{-- Campaigns --}}
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -98,6 +102,7 @@
             </div>
         </div>
 
+        {{-- Warehouse Wishlists --}}
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
@@ -108,6 +113,28 @@
                     </p>
                     <a href="{{ route('wishlists.index') }}" class="btn btn-primary">
                         Browse Warehouse Wishlists
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {{-- R7 Financial Pledge and Micro-Funding --}}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-success">
+                <div class="card-body">
+                    <h5>Financial Pledge & Micro-Funding</h5>
+                    <p>
+                        Contribute money directly to specific disaster areas
+                        or relief shelters through secure online payments.
+                        Track funding progress and your previous pledges.
+                    </p>
+
+                    <a href="{{ route('funds.index') }}" class="btn btn-success">
+                        Explore Funding Campaigns
+                    </a>
+
+                    <a href="{{ route('funds.history') }}" class="btn btn-outline-success mt-2">
+                        My Funding History
                     </a>
                 </div>
             </div>
