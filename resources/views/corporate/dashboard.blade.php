@@ -1,5 +1,4 @@
-
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Corporate Dashboard')
 
@@ -18,6 +17,10 @@
 
         <a href="{{ route('donations.index') }}" class="btn btn-primary">
             View All Donations
+        </a>
+
+        <a href="{{ route('donated-items.index') }}" class="btn btn-info">
+            View Donated Items
         </a>
 
         <a href="{{ route('wishlists.index') }}" class="btn btn-warning">

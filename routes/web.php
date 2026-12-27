@@ -13,6 +13,7 @@ use App\Http\Controllers\CorporateApprovalController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignContributionController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\DonatedItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -117,6 +118,9 @@ Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
+    
+    Route::get('/my-donated-items', [DonatedItemController::class, 'index'])
+    ->name('donated-items.index');
 });
 
 // ---------- R8: Corporate Donor Dashboard ----------

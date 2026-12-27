@@ -1,5 +1,4 @@
-
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Dashboard')
 
@@ -64,6 +63,22 @@
                     <h5>Supply Donation Logistics</h5>
                     <p>Log drop-off resource packages and view receipts.</p>
                     <a href="{{ route('donations.index') }}" class="btn btn-danger">Open</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>View Donated Items</h5>
+                    <p>
+                        View all the items you have donated, including quantities
+                        allocated to campaigns and warehouse wishlists and the
+                        quantities still available.
+                    </p>
+                    <a href="{{ route('donated-items.index') }}" class="btn btn-info">
+                        View Donated Items
+                    </a>
                 </div>
             </div>
         </div>
