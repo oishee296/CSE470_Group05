@@ -20,7 +20,7 @@
     </p>
 
     {{-- Logistics Manager: Add Requested Item --}}
-    @if(auth()->user()->role === \App\Models\User::ROLE_LOGISTICS && $wishlist->status === 'active')
+    @if(auth()->user()->role === 'logistics_manager' && $wishlist->status === 'active')
         <a href="{{ route('wishlists.items.create', $wishlist->id) }}"
            class="btn btn-primary mb-3">
             + Add Requested Item
@@ -75,8 +75,8 @@
                 </div>
             </div>
 
-            {{-- Donor: Match Donation --}}
-            @if(auth()->user()->role === \App\Models\User::ROLE_DONOR
+            {{-- Individual and Corporate Donors: Match Donation --}}
+            @if(in_array(auth()->user()->role, ['donor', 'corporate_donor'])
                 && $wishlist->status === 'active'
                 && $item->remaining_quantity > 0)
 
@@ -101,15 +101,95 @@
 
     @endforelse
 
+    <hr>
+
+    {{-- Donation Matching History --}}
+    <h4>Donation Matching History</h4>
+
+    @if(auth()->user()->role === 'logistics_manager')
+        <p class="text-muted">
+            View all individual and corporate contributions made to this wishlist.
+        </p>
+    @else
+        <p class="text-muted">
+            View your contributions to this warehouse wishlist.
+        </p>
+    @endif
+
+    @if($matchingHistory->count() > 0)
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Donor</th>
+                        <th>Requested Item</th>
+                        <th>Donation Receipt</th>
+                        <th>Quantity Matched</th>
+                        <th>Matching Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach($matchingHistory as $match)
+
+                        <tr>
+
+                            <td>
+                                {{ $match->donationItem->donation->donor_name }}
+                            </td>
+
+                            <td>
+                                {{ $match->wishlistItem->item_name }}
+                            </td>
+
+                            <td>
+                                {{ $match->donationItem->donation->receipt_number }}
+                            </td>
+
+                            <td>
+                                {{ $match->quantity }}
+                                {{ $match->wishlistItem->unit }}
+                            </td>
+
+                            <td>
+                                {{ $match->created_at->format('d M Y, h:i A') }}
+                            </td>
+
+                        </tr>
+
+                    @endforeach
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    @else
+
+        <div class="alert alert-info">
+            No donation matches have been recorded for this wishlist yet.
+        </div>
+
+    @endif
+
     {{-- Navigation --}}
-    @if(auth()->user()->role === \App\Models\User::ROLE_LOGISTICS)
+    @if(auth()->user()->role === 'logistics_manager')
+
         <a href="{{ route('warehouse.index') }}" class="btn btn-secondary">
             Back to Warehouse
         </a>
+
     @else
+
         <a href="{{ route('wishlists.index') }}" class="btn btn-secondary">
             Back to Wishlists
         </a>
+
     @endif
 
 </div>

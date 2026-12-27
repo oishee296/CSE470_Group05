@@ -95,7 +95,10 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
 });
 
 // ---------- R9: Shared Wishlist Pages ----------
-Route::middleware(['auth', 'role:logistics_manager,donor'])->group(function () {
+Route::middleware([
+    'auth',
+    'role:logistics_manager,donor,corporate_donor'
+])->group(function () {
 
     Route::get('/wishlists', [WishlistController::class, 'index'])
         ->name('wishlists.index');
@@ -136,8 +139,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/{profile}/reject', [CorporateApprovalController::class, 'reject'])->name('reject');
     });
 
-// ---------- R9: Donor Wishlist Matching ----------
-Route::middleware(['auth', 'role:donor'])->group(function () {
+// ---------- R9: Individual and Corporate Donor Wishlist Matching ----------
+Route::middleware([
+    'auth',
+    'role:donor,corporate_donor'
+])->group(function () {
 
     Route::get('/wishlists/items/{item}/match', [WishlistController::class, 'createMatch'])
         ->name('wishlists.items.match');

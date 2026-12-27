@@ -16,12 +16,10 @@ class WishlistController extends Controller
     // Show wishlists to logistics managers and donors.
     public function index()
     {
-        $query = Wishlist::with(['warehouse', 'items'])
-            ->latest();
+        $query = Wishlist::with(['warehouse', 'items'])->latest();
 
         // Donors can only see active wishlists.
-        // Logistics managers can see all wishlists.
-        if (auth()->user()->role === 'donor') {
+        if (auth()->user()->role !== 'logistics_manager') {
             $query->where('status', 'active');
         }
 
@@ -30,12 +28,38 @@ class WishlistController extends Controller
         return view('wishlist.index', compact('wishlists'));
     }
 
-    // Show one wishlist and its requested items.
+    // Show one wishlist and its requested items and matching history.
     public function show(Wishlist $wishlist)
     {
         $wishlist->load(['warehouse', 'items']);
 
-        return view('wishlist.show', compact('wishlist'));
+        $matchingHistoryQuery = DonationItemMatch::whereHas(
+            'wishlistItem',
+            function ($query) use ($wishlist) {
+                $query->where('wishlist_id', $wishlist->id);
+            }
+        )->with([
+            'donationItem.donation.user',
+            'wishlistItem'
+        ]);
+
+        // Managers see all contributions.
+        // Donors see only their own contributions.
+        if (auth()->user()->role !== 'logistics_manager') {
+            $matchingHistoryQuery->whereHas(
+                'donationItem.donation',
+                function ($query) {
+                    $query->where('user_id', auth()->id());
+                }
+            );
+        }
+
+        $matchingHistory = $matchingHistoryQuery->latest()->get();
+
+        return view('wishlist.show', compact(
+            'wishlist',
+            'matchingHistory'
+        ));
     }
 
     // Show the form for creating a wishlist.
@@ -96,14 +120,19 @@ class WishlistController extends Controller
             ->with('success', 'Wishlist item added successfully!');
     }
 
-    // Show the donor's available donation items.
+    // Show matching donations and all items required by the warehouse.
     public function createMatch(Request $request, WishlistItem $item)
     {
         abort_unless($item->wishlist->status === 'active', 404);
 
-        $donationItems = DonationItem::whereHas('donation', function ($query) use ($request) {
+        // Get the logged-in donor's own matching donations.
+        // Works for individual and corporate donors.
+        $donationItems = DonationItem::whereHas(
+            'donation',
+            function ($query) use ($request) {
                 $query->where('user_id', $request->user()->id);
-            })
+            }
+        )
             ->where('item_name', $item->item_name)
             ->where('unit', $item->unit)
             ->with('donation')
@@ -112,7 +141,14 @@ class WishlistController extends Controller
                 return $donationItem->available_quantity > 0;
             });
 
-        return view('wishlist.match', compact('item', 'donationItems'));
+        // Get every item requested in this warehouse wishlist.
+        $requiredItems = $item->wishlist->items()->get();
+
+        return view('wishlist.match', compact(
+            'item',
+            'donationItems',
+            'requiredItems'
+        ));
     }
 
     // Save a donation-to-wishlist match.
@@ -125,7 +161,7 @@ class WishlistController extends Controller
 
         DB::transaction(function () use ($request, $item, $validated) {
 
-            // Lock the wishlist item to prevent simultaneous over-fulfillment.
+            // Lock wishlist item to prevent simultaneous over-fulfillment.
             $wishlistItem = WishlistItem::whereKey($item->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -136,10 +172,13 @@ class WishlistController extends Controller
                 ]);
             }
 
-            // Make sure the donation belongs to the logged-in donor.
-            $donationItem = DonationItem::whereHas('donation', function ($query) use ($request) {
+            // Verify that the donation belongs to the logged-in user.
+            $donationItem = DonationItem::whereHas(
+                'donation',
+                function ($query) use ($request) {
                     $query->where('user_id', $request->user()->id);
-                })
+                }
+            )
                 ->whereKey($validated['donation_item_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -154,33 +193,35 @@ class WishlistController extends Controller
                 ]);
             }
 
-            // Calculate the donor's remaining unmatched quantity.
-            $alreadyMatched = DonationItemMatch::where('donation_item_id', $donationItem->id)
-                ->sum('quantity');
+            // Calculate available unmatched donation quantity.
+            $alreadyMatched = DonationItemMatch::where(
+                'donation_item_id',
+                $donationItem->id
+            )->sum('quantity');
 
             $availableQuantity = $donationItem->quantity - $alreadyMatched;
 
-            // Calculate the remaining wishlist requirement.
-            $fulfilledQuantity = DonationItemMatch::where('wishlist_item_id', $wishlistItem->id)
-                ->sum('quantity');
+            // Calculate remaining warehouse requirement.
+            $fulfilledQuantity = DonationItemMatch::where(
+                'wishlist_item_id',
+                $wishlistItem->id
+            )->sum('quantity');
 
             $remainingQuantity = $wishlistItem->requested_quantity - $fulfilledQuantity;
 
-            // Prevent matching more than the donor has available.
             if ($validated['quantity'] > $availableQuantity) {
                 throw ValidationException::withMessages([
                     'quantity' => 'You do not have enough unmatched donated quantity.',
                 ]);
             }
 
-            // Prevent over-fulfilling the wishlist request.
             if ($validated['quantity'] > $remainingQuantity) {
                 throw ValidationException::withMessages([
                     'quantity' => 'The requested quantity exceeds the warehouse shortage.',
                 ]);
             }
 
-            // Save the match. Partial fulfillment is allowed.
+            // Save the match.
             DonationItemMatch::create([
                 'donation_item_id' => $donationItem->id,
                 'wishlist_item_id' => $wishlistItem->id,

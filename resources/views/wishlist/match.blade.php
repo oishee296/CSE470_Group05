@@ -2,16 +2,24 @@
 @extends('layouts.app')
 
 @section('content')
+
 <div class="container">
 
     <h2>Match Your Donation</h2>
 
+    {{-- Selected Warehouse Request --}}
     <div class="card mb-4 p-3">
+
         <h4>Warehouse Request: {{ $item->item_name }}</h4>
 
         <p>
             <strong>Requested:</strong>
             {{ $item->requested_quantity }} {{ $item->unit }}
+        </p>
+
+        <p>
+            <strong>Already Fulfilled:</strong>
+            {{ $item->fulfilled_quantity }} {{ $item->unit }}
         </p>
 
         <p>
@@ -23,9 +31,11 @@
             <strong>Urgency:</strong>
             {{ ucfirst($item->urgency) }}
         </p>
+
     </div>
 
-    <h4>Your Available Donations</h4>
+    {{-- Matching Donations --}}
+    <h4>Your Available Matching Donations</h4>
 
     @forelse($donationItems as $donationItem)
 
@@ -37,6 +47,11 @@
                 <strong>Available quantity:</strong>
                 {{ $donationItem->available_quantity }}
                 {{ $donationItem->unit }}
+            </p>
+
+            <p>
+                <strong>Donation receipt:</strong>
+                {{ $donationItem->donation->receipt_number }}
             </p>
 
             <form method="POST"
@@ -59,6 +74,7 @@
                     class="form-control mb-3"
                     min="1"
                     max="{{ min($donationItem->available_quantity, $item->remaining_quantity) }}"
+                    value="{{ min($donationItem->available_quantity, $item->remaining_quantity) }}"
                     required
                 >
 
@@ -73,18 +89,94 @@
     @empty
 
         <div class="alert alert-warning">
-            You don't have any available donations matching this
-            warehouse request yet.
+            <strong>No matching donations found.</strong>
 
             <p class="mb-0 mt-2">
-                Make sure you have donated
-                <strong>{{ $item->item_name }}</strong>
-                with the unit
-                <strong>{{ $item->unit }}</strong>.
+                Your existing donations do not match this particular
+                warehouse request. You can check the complete list
+                of required items below.
             </p>
         </div>
 
     @endforelse
+
+    <hr>
+
+    {{-- Complete Items Required List --}}
+    <h4>Items Required by This Warehouse</h4>
+
+    <p class="text-muted">
+        The following items are requested by this warehouse.
+        You can use this list to decide what supplies to donate.
+    </p>
+
+    @forelse($requiredItems as $requiredItem)
+
+        <div class="card mb-3 p-3">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                <h5>{{ $requiredItem->item_name }}</h5>
+
+                @if($requiredItem->urgency === 'high')
+                    <span class="badge bg-danger">High Urgency</span>
+                @elseif($requiredItem->urgency === 'medium')
+                    <span class="badge bg-warning text-dark">Medium Urgency</span>
+                @else
+                    <span class="badge bg-success">Low Urgency</span>
+                @endif
+
+            </div>
+
+            <p class="mb-1">
+                <strong>Requested:</strong>
+                {{ $requiredItem->requested_quantity }}
+                {{ $requiredItem->unit }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Fulfilled:</strong>
+                {{ $requiredItem->fulfilled_quantity }}
+                {{ $requiredItem->unit }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Still Required:</strong>
+                {{ $requiredItem->remaining_quantity }}
+                {{ $requiredItem->unit }}
+            </p>
+
+            @if($requiredItem->remaining_quantity <= 0)
+
+                <span class="text-success fw-bold">
+                    Fully Fulfilled
+                </span>
+
+            @else
+
+                <span class="text-primary fw-bold">
+                    Still Needed
+                </span>
+
+            @endif
+
+        </div>
+
+    @empty
+
+        <div class="alert alert-info">
+            No items have been requested by this warehouse yet.
+        </div>
+
+    @endforelse
+
+    {{-- Register a New Donation --}}
+    <a href="{{ route('donations.create') }}"
+       class="btn btn-primary mb-3">
+        + Register a New Donation
+    </a>
+
+    <br>
 
     <a href="{{ route('wishlists.show', $item->wishlist_id) }}"
        class="btn btn-secondary">
@@ -92,4 +184,5 @@
     </a>
 
 </div>
+
 @endsection

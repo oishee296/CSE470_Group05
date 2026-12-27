@@ -20,6 +20,10 @@
             View All Donations
         </a>
 
+        <a href="{{ route('wishlists.index') }}" class="btn btn-warning">
+            Browse Warehouse Wishlists
+        </a>
+
         {{-- Annual Statement PDF Export --}}
         <form
             action="{{ route('corporate.annual-statement') }}"
