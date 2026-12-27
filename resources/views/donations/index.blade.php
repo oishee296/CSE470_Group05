@@ -64,10 +64,19 @@
             background: #3d4c5b;
         }
 
+        .wishlist-button {
+            background: #2563a6;
+        }
+
+        .wishlist-button:hover {
+            background: #194b80;
+        }
+
         .topbar-buttons {
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .panel {
@@ -166,6 +175,12 @@
             <a class="button home-button"
                href="{{ url('/dashboard') }}">
                 Home
+            </a>
+
+            <!-- Browse Warehouse Wishlists -->
+            <a class="button wishlist-button"
+               href="{{ route('wishlists.index') }}">
+                Browse Warehouse Wishlists
             </a>
 
             <!-- Register New Donation -->

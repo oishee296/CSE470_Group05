@@ -83,6 +83,21 @@
             </div>
         </div>
 
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Warehouse Supply Wishlists</h5>
+                    <p>
+                        Browse urgent supply shortages requested by warehouse hubs
+                        and match your donations directly to their needs.
+                    </p>
+                    <a href="{{ route('wishlists.index') }}" class="btn btn-primary">
+                        Browse Warehouse Wishlists
+                    </a>
+                </div>
+            </div>
+        </div>
+
     @elseif (auth()->user()->role === 'admin')
 
         <div class="col-md-4">

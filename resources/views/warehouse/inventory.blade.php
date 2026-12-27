@@ -31,6 +31,10 @@
     <a href="{{ route('wishlists.create') }}" class="btn btn-dark me-2 mb-2">
         + Create Wishlist
     </a>
+
+    <a href="{{ route('wishlists.index') }}" class="btn btn-primary me-2 mb-2">
+        Manage Wishlists
+    </a>
 </div>
 
 <h1 class="mb-2">Warehouse Hub Management</h1>

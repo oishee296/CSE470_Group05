@@ -94,9 +94,11 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
         ->name('wishlists.items.store');
 });
 
-// ---------- R9: Shared Wishlist Details ----------
-// Both logistics managers and donors can view wishlist details.
+// ---------- R9: Shared Wishlist Pages ----------
 Route::middleware(['auth', 'role:logistics_manager,donor'])->group(function () {
+
+    Route::get('/wishlists', [WishlistController::class, 'index'])
+        ->name('wishlists.index');
 
     Route::get('/wishlists/{wishlist}', [WishlistController::class, 'show'])
         ->name('wishlists.show');
@@ -136,9 +138,6 @@ Route::middleware(['auth', 'role:admin'])
 
 // ---------- R9: Donor Wishlist Matching ----------
 Route::middleware(['auth', 'role:donor'])->group(function () {
-
-    Route::get('/wishlists', [WishlistController::class, 'index'])
-        ->name('wishlists.index');
 
     Route::get('/wishlists/items/{item}/match', [WishlistController::class, 'createMatch'])
         ->name('wishlists.items.match');
