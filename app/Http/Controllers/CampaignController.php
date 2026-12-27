@@ -8,6 +8,7 @@ use App\Models\Disaster;
 use App\Models\Zone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CampaignController extends Controller
 {
@@ -105,7 +106,12 @@ class CampaignController extends Controller
     // Show one campaign
     public function show(Campaign $campaign)
     {
-        $campaign->load(['user', 'disaster', 'zone', 'items']);
+        $campaign->load([
+            'user',
+            'disaster',
+            'zone',
+            'items.contributions.donationItem.donation.user',
+        ]);
 
         return view('campaigns.show', compact('campaign'));
     }
@@ -174,22 +180,103 @@ class CampaignController extends Controller
                 'deadline' => $validated['deadline'],
             ]);
 
-            // Replace the old resource items with the updated ones
-            $campaign->items()->delete();
+            $existingItems = $campaign->items()
+                ->with('contributions')
+                ->get();
 
-            foreach ($validated['items'] as $item) {
-                $campaign->items()->create([
-                    'resource_name' => $item['resource_name'],
-                    'target_quantity' => $item['target_quantity'],
-                    'unit' => $item['unit'],
-                ]);
+            // Do not delete campaign items that already have contributions.
+            foreach ($existingItems as $existingItem) {
+
+                if ($existingItem->contributions->isNotEmpty()) {
+                    $stillExists = collect($validated['items'])->contains(
+                        function ($newItem) use ($existingItem) {
+                            return strcasecmp(
+                                trim($newItem['resource_name']),
+                                trim($existingItem->resource_name)
+                            ) === 0
+                            && strcasecmp(
+                                trim($newItem['unit']),
+                                trim($existingItem->unit)
+                            ) === 0;
+                        }
+                    );
+
+                    if (!$stillExists) {
+                        throw ValidationException::withMessages([
+                            'items' => 'You cannot remove a resource item that already has contributions.',
+                        ]);
+                    }
+                }
+            }
+
+            foreach ($validated['items'] as $newItem) {
+
+                $existingItem = $existingItems->first(
+                    function ($oldItem) use ($newItem) {
+                        return strcasecmp(
+                            trim($oldItem->resource_name),
+                            trim($newItem['resource_name'])
+                        ) === 0
+                        && strcasecmp(
+                            trim($oldItem->unit),
+                            trim($newItem['unit'])
+                        ) === 0;
+                    }
+                );
+
+                if ($existingItem) {
+
+                    if (
+                        $existingItem->contributions->sum('quantity')
+                        > $newItem['target_quantity']
+                    ) {
+                        throw ValidationException::withMessages([
+                            'items' => 'The target quantity cannot be lower than the quantity already contributed.',
+                        ]);
+                    }
+
+                    $existingItem->update([
+                        'target_quantity' => $newItem['target_quantity'],
+                    ]);
+
+                } else {
+
+                    $campaign->items()->create([
+                        'resource_name' => $newItem['resource_name'],
+                        'target_quantity' => $newItem['target_quantity'],
+                        'unit' => $newItem['unit'],
+                    ]);
+                }
+            }
+
+            // Delete only old items without contributions.
+            foreach ($existingItems as $existingItem) {
+                if (
+                    $existingItem->contributions->isEmpty() &&
+                    !collect($validated['items'])->contains(
+                        function ($newItem) use ($existingItem) {
+                            return strcasecmp(
+                                trim($newItem['resource_name']),
+                                trim($existingItem->resource_name)
+                            ) === 0
+                            && strcasecmp(
+                                trim($newItem['unit']),
+                                trim($existingItem->unit)
+                            ) === 0;
+                        }
+                    )
+                ) {
+                    $existingItem->delete();
+                }
             }
         });
 
         return redirect()
-            ->route('campaigns.index')
+            ->route('campaigns.show', $campaign->id)
             ->with('success', 'Campaign updated successfully!');
     }
+
+
 
     // Cancel campaign
     public function destroy(Campaign $campaign)

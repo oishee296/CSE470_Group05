@@ -11,6 +11,7 @@ use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\CorporateController;
 use App\Http\Controllers\CorporateApprovalController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CampaignContributionController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -161,6 +162,16 @@ Route::middleware(['auth', 'role:donor'])->group(function () {
     Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
     Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
 });
+
+Route::get('/campaigns/{campaign}/contribute', [
+    CampaignContributionController::class,
+    'create'
+])->name('campaigns.contribute');
+
+Route::post('/campaign-items/{item}/contribute', [
+    CampaignContributionController::class,
+    'store'
+])->name('campaigns.contribute.store');
 
 // All logged-in users can browse campaigns.
 Route::middleware('auth')->group(function () {

@@ -32,10 +32,19 @@ class DonationItem extends Model
         return $this->hasMany(DonationItemMatch::class);
     }
 
+    public function campaignContributions(): HasMany
+    {
+        return $this->hasMany(CampaignItemContribution::class);
+    }
+
     public function getAvailableQuantityAttribute(): int
     {
-        $matched = $this->matches()->sum('quantity');
+        $wishlistMatched = $this->matches()->sum('quantity');
 
-        return max(0, $this->quantity - $matched);
+        $campaignContributed = $this->campaignContributions()->sum('quantity');
+
+        $allocated = $wishlistMatched + $campaignContributed;
+
+        return max(0, $this->quantity - $allocated);
     }
 }

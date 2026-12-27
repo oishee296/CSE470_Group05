@@ -193,13 +193,21 @@ class WishlistController extends Controller
                 ]);
             }
 
-            // Calculate available unmatched donation quantity.
+            // Calculate quantity already matched to warehouse wishlists.
             $alreadyMatched = DonationItemMatch::where(
                 'donation_item_id',
                 $donationItem->id
             )->sum('quantity');
 
-            $availableQuantity = $donationItem->quantity - $alreadyMatched;
+            // Calculate quantity already contributed to campaigns.
+            $alreadyContributedToCampaigns = $donationItem
+                ->campaignContributions()
+                ->sum('quantity');
+
+            // Calculate total remaining donation quantity.
+            $availableQuantity = $donationItem->quantity
+                - $alreadyMatched
+                - $alreadyContributedToCampaigns;
 
             // Calculate remaining warehouse requirement.
             $fulfilledQuantity = DonationItemMatch::where(
@@ -207,14 +215,17 @@ class WishlistController extends Controller
                 $wishlistItem->id
             )->sum('quantity');
 
-            $remainingQuantity = $wishlistItem->requested_quantity - $fulfilledQuantity;
+            $remainingQuantity = $wishlistItem->requested_quantity
+                - $fulfilledQuantity;
 
+            // Prevent allocation beyond available donation quantity.
             if ($validated['quantity'] > $availableQuantity) {
                 throw ValidationException::withMessages([
                     'quantity' => 'You do not have enough unmatched donated quantity.',
                 ]);
             }
 
+            // Prevent over-fulfillment of warehouse requests.
             if ($validated['quantity'] > $remainingQuantity) {
                 throw ValidationException::withMessages([
                     'quantity' => 'The requested quantity exceeds the warehouse shortage.',
