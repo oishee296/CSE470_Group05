@@ -15,6 +15,8 @@ use App\Http\Controllers\CampaignContributionController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\DonatedItemController;
 use App\Http\Controllers\FundController;
+use App\Http\Controllers\ExpirationController;
+use App\Http\Controllers\ProcurementController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -83,7 +85,17 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
     Route::get('/locker-assignments/create', [WarehouseController::class, 'createLockerAssignment'])->name('locker-assignment.create');
     Route::post('/locker-assignments', [WarehouseController::class, 'storeLockerAssignment'])->name('locker-assignment.store');
 
-    // R9: Logistics managers create and manage wishlists.
+    // ---------- R14: Perishables & Medicine Expiration Alerts ----------
+    Route::get('/expiration-alerts', [ExpirationController::class, 'index'])
+        ->name('expiration.index');
+
+    Route::get('/expiration-alerts/create', [ExpirationController::class, 'create'])
+        ->name('expiration.create');
+
+    Route::post('/expiration-alerts', [ExpirationController::class, 'store'])
+        ->name('expiration.store');
+
+    // ---------- R9: Logistics Managers Create and Manage Wishlists ----------
     Route::get('/wishlists/create', [WishlistController::class, 'create'])
         ->name('wishlists.create');
 
@@ -95,6 +107,48 @@ Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
 
     Route::post('/wishlists/{wishlist}/items', [WishlistController::class, 'storeItem'])
         ->name('wishlists.items.store');
+
+    // ---------- R15: Supplier Procurement Engine ----------
+    Route::prefix('procurement')
+        ->name('procurement.')
+        ->group(function () {
+
+            Route::get('/', [ProcurementController::class, 'index'])
+                ->name('index');
+
+            Route::get('/vendors', [ProcurementController::class, 'vendors'])
+                ->name('vendors');
+
+            Route::get('/vendors/create', [ProcurementController::class, 'createVendor'])
+                ->name('vendors.create');
+
+            Route::post('/vendors', [ProcurementController::class, 'storeVendor'])
+                ->name('vendors.store');
+
+            Route::post('/vendors/{id}/toggle', [ProcurementController::class, 'toggleVendor'])
+                ->name('vendors.toggle');
+
+            Route::get('/rules/create', [ProcurementController::class, 'createRule'])
+                ->name('rules.create');
+
+            Route::post('/rules', [ProcurementController::class, 'storeRule'])
+                ->name('rules.store');
+
+            Route::get('/orders/create', [ProcurementController::class, 'createOrder'])
+                ->name('orders.create');
+
+            Route::post('/orders', [ProcurementController::class, 'storeOrder'])
+                ->name('orders.store');
+
+            Route::post('/auto-reorder', [ProcurementController::class, 'autoReorder'])
+                ->name('auto-reorder');
+
+            Route::get('/orders', [ProcurementController::class, 'orders'])
+                ->name('orders');
+
+            Route::post('/orders/{id}/status', [ProcurementController::class, 'updateOrderStatus'])
+                ->name('orders.status');
+        });
 });
 
 // ---------- R9: Shared Wishlist Pages ----------
@@ -119,9 +173,9 @@ Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
-    
+
     Route::get('/my-donated-items', [DonatedItemController::class, 'index'])
-    ->name('donated-items.index');
+        ->name('donated-items.index');
 });
 
 // ---------- R8: Corporate Donor Dashboard ----------
@@ -134,7 +188,7 @@ Route::middleware(['auth', 'role:corporate_donor'])->group(function () {
         ->name('corporate.annual-statement');
 });
 
-// Admin corporate application management.
+// ---------- Admin Corporate Application Management ----------
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin/corporate')
     ->name('admin.corporate.')
@@ -170,7 +224,7 @@ Route::middleware(['auth', 'role:donor'])->group(function () {
 
 // ---------- R7: Financial Pledge & Micro-Funding ----------
 
-// Public payment gateway callbacks (must not require login).
+// Public payment gateway callbacks
 Route::post('/funds/success', [FundController::class, 'success'])
     ->name('funds.success');
 
@@ -183,7 +237,7 @@ Route::post('/funds/cancel', [FundController::class, 'cancel'])
 Route::post('/funds/ipn', [FundController::class, 'ipn'])
     ->name('funds.ipn');
 
-// Donor funding pages.
+// Donor funding pages
 Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 
     Route::get('/funds', [FundController::class, 'index'])
@@ -199,17 +253,21 @@ Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
         ->name('funds.history');
 });
 
-Route::get('/campaigns/{campaign}/contribute', [
-    CampaignContributionController::class,
-    'create'
-])->name('campaigns.contribute');
+// ---------- R10: Campaign Contributions ----------
+Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 
-Route::post('/campaign-items/{item}/contribute', [
-    CampaignContributionController::class,
-    'store'
-])->name('campaigns.contribute.store');
+    Route::get('/campaigns/{campaign}/contribute', [
+        CampaignContributionController::class,
+        'create'
+    ])->name('campaigns.contribute');
 
-// All logged-in users can browse campaigns.
+    Route::post('/campaign-items/{item}/contribute', [
+        CampaignContributionController::class,
+        'store'
+    ])->name('campaigns.contribute.store');
+});
+
+// ---------- All Logged-in Users Can Browse Campaigns ----------
 Route::middleware('auth')->group(function () {
 
     Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
