@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -11,10 +12,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
-    ]);
-})
+
+        // Role-based access control middleware
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
+        ]);
+
+        // Exclude SSLCOMMERZ payment callbacks from CSRF verification
+        $middleware->validateCsrfTokens(except: [
+            'funds/success',
+            'funds/fail',
+            'funds/cancel',
+            'funds/ipn',
+        ]);
+
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
