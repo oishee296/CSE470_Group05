@@ -20,6 +20,27 @@
             View All Donations
         </a>
 
+        <a href="{{ route('donated-items.index') }}" class="btn btn-info">
+            View Donated Items
+        </a>
+
+        <a href="{{ route('wishlists.index') }}" class="btn btn-warning">
+            Browse Warehouse Wishlists
+        </a>
+
+        <a href="{{ route('campaigns.index') }}" class="btn btn-danger">
+            Browse Campaigns
+        </a>
+
+        {{-- R7 Financial Pledge & Micro-Funding --}}
+        <a href="{{ route('funds.index') }}" class="btn btn-success">
+            Financial Pledge & Micro-Funding
+        </a>
+
+        <a href="{{ route('funds.history') }}" class="btn btn-outline-success">
+            My Funding History
+        </a>
+
         {{-- Annual Statement PDF Export --}}
         <form
             action="{{ route('corporate.annual-statement') }}"
@@ -101,56 +122,40 @@
 
     <div class="row g-3">
 
-        {{-- Total Donations --}}
         <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-
                     <h6 class="text-muted">Total Donations</h6>
-
                     <h2>{{ $totalDonations }}</h2>
-
                 </div>
             </div>
         </div>
 
-        {{-- Total Item Entries --}}
         <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-
                     <h6 class="text-muted">Total Item Entries</h6>
-
                     <h2>{{ $totalItemEntries }}</h2>
-
                 </div>
             </div>
         </div>
 
-        {{-- Total Quantity --}}
         <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-
                     <h6 class="text-muted">Total Quantity Donated</h6>
-
                     <h2>{{ $totalQuantity }}</h2>
-
                 </div>
             </div>
         </div>
 
-        {{-- Total Contribution Value --}}
         <div class="col-md-3">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-
                     <h6 class="text-muted">Total Contribution Value</h6>
-
                     <h2>
                         ৳{{ number_format((float) $totalContributionValue, 2) }}
                     </h2>
-
                 </div>
             </div>
         </div>
@@ -159,7 +164,6 @@
 
     {{-- Donation History --}}
     <div class="card shadow-sm mt-4 mb-4">
-
         <div class="card-body">
 
             <h4 class="mb-3">Donation History</h4>
@@ -178,7 +182,6 @@
                     <table class="table table-bordered table-striped">
 
                         <thead class="table-dark">
-
                             <tr>
                                 <th>Receipt Number</th>
                                 <th>Donation Date</th>
@@ -187,7 +190,6 @@
                                 <th>Donation Value (৳)</th>
                                 <th>Receipt</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
@@ -207,17 +209,13 @@
                                     </td>
 
                                     <td>
-
                                         @foreach ($donation->items as $item)
-
                                             <div>
                                                 {{ $item->item_name }}
                                                 ({{ $item->quantity }}
                                                 {{ $item->unit ?? 'units' }})
                                             </div>
-
                                         @endforeach
-
                                     </td>
 
                                     <td>
@@ -232,14 +230,12 @@
                                     </td>
 
                                     <td>
-
                                         <a
                                             href="{{ route('donations.receipt', $donation->id) }}"
                                             class="btn btn-sm btn-success"
                                         >
                                             View Receipt
                                         </a>
-
                                     </td>
 
                                 </tr>
@@ -255,7 +251,6 @@
             @endif
 
         </div>
-
     </div>
 
 </div>

@@ -14,6 +14,12 @@
         </a>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="card shadow-sm">
         <div class="card-body p-4">
 
@@ -60,36 +66,99 @@
 
             <hr>
 
-            <h5>Resource Collection Details</h5>
+            <h5>Resource Collection Progress</h5>
 
-            @if ($campaign->items->isNotEmpty())
-                <div class="table-responsive">
-                    <table class="table table-bordered mt-3">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Resource Item</th>
-                                <th>Target Quantity</th>
-                            </tr>
-                        </thead>
+            @foreach ($campaign->items as $item)
 
-                        <tbody>
-                            @foreach ($campaign->items as $item)
-                                <tr>
-                                    <td>{{ $item->resource_name }}</td>
-                                    <td>
-                                        {{ number_format($item->target_quantity) }}
-                                        {{ $item->unit }}
-                                    </td>
-                                </tr>
+                @php
+                    $collected = $item->collected_quantity;
+                    $remaining = $item->remaining_quantity;
+
+                    $percentage = $item->target_quantity > 0
+                        ? min(100, ($collected / $item->target_quantity) * 100)
+                        : 0;
+                @endphp
+
+                <div class="border rounded p-3 mb-3">
+
+                    <h6>{{ $item->resource_name }}</h6>
+
+                    <p class="mb-1">
+                        <strong>Target:</strong>
+                        {{ number_format($item->target_quantity) }}
+                        {{ $item->unit }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Collected:</strong>
+                        {{ number_format($collected) }}
+                        {{ $item->unit }}
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Remaining:</strong>
+                        {{ number_format($remaining) }}
+                        {{ $item->unit }}
+                    </p>
+
+                    <div class="progress mb-2" style="height: 12px;">
+                        <div
+                            class="progress-bar bg-success"
+                            role="progressbar"
+                            style="width: {{ $percentage }}%;"
+                        ></div>
+                    </div>
+
+                    <small class="text-muted">
+                        {{ number_format($percentage, 1) }}% completed
+                    </small>
+
+                    @if ($remaining <= 0)
+                        <div class="mt-2">
+                            <span class="badge bg-success">
+                                Target Fulfilled
+                            </span>
+                        </div>
+                    @endif
+
+                    @if ($item->contributions->isNotEmpty())
+                        <hr>
+
+                        <strong>Contributions:</strong>
+
+                        <ul class="mt-2 mb-0">
+                            @foreach ($item->contributions as $contribution)
+                                <li>
+                                    {{ $contribution->donationItem->donation->user->name }}
+                                    contributed
+                                    {{ $contribution->quantity }}
+                                    {{ $item->unit }}
+                                </li>
                             @endforeach
-                        </tbody>
-                    </table>
+                        </ul>
+                    @endif
+
                 </div>
-            @else
-                <p class="text-muted">No resource items have been added.</p>
+
+            @endforeach
+
+            @if (
+                in_array(auth()->user()->role, ['donor', 'corporate_donor']) &&
+                $campaign->status === 'active' &&
+                $campaign->deadline->gte(today()) &&
+                $campaign->items->contains(function ($item) {
+                    return $item->remaining_quantity > 0;
+                })
+            )
+                <a
+                    href="{{ route('campaigns.contribute', $campaign->id) }}"
+                    class="btn btn-danger mt-2"
+                >
+                    Contribute to Campaign
+                </a>
             @endif
 
-            <p>
+            <p class="mt-3">
                 <strong>Collection Deadline:</strong>
                 {{ $campaign->deadline->format('d M Y') }}
             </p>
@@ -109,7 +178,7 @@
             </p>
 
             @if (
-                auth()->user()->role === 'donor' &&
+                in_array(auth()->user()->role, ['donor', 'corporate_donor']) &&
                 (int) $campaign->user_id === (int) auth()->id()
             )
                 <hr>

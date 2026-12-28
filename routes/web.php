@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -10,9 +11,11 @@ use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\CorporateController;
 use App\Http\Controllers\CorporateApprovalController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CampaignContributionController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\DonatedItemController;
+use App\Http\Controllers\FundController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ExpirationController;
-use App\Http\Controllers\ProcurementController;
 
 Route::redirect('/', '/login');
 
@@ -29,7 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-// ---------- R2: Family Vulnerability Tracking (Affected Citizen) ----------
+// ---------- R2: Family Vulnerability Tracking ----------
 Route::middleware(['auth', 'role:citizen'])
     ->prefix('profile/family')
     ->name('family.')
@@ -39,7 +42,7 @@ Route::middleware(['auth', 'role:citizen'])
         Route::delete('/', [FamilyProfileController::class, 'destroy'])->name('destroy');
     });
 
-// ---------- R3: Shelter Booking & Check-in (Affected Citizen) ----------
+// ---------- R3: Shelter Booking ----------
 Route::middleware(['auth', 'role:citizen'])
     ->prefix('shelters')
     ->name('shelters.')
@@ -51,7 +54,7 @@ Route::middleware(['auth', 'role:citizen'])
         Route::delete('/bookings/{booking}', [ShelterController::class, 'cancel'])->name('cancel');
     });
 
-// ---------- R5: Victim Feedback & Delivery Confirmation (Affected Citizen) ----------
+// ---------- R5: Victim Feedback ----------
 Route::middleware(['auth', 'role:citizen'])
     ->prefix('feedback')
     ->name('feedback.')
@@ -63,115 +66,72 @@ Route::middleware(['auth', 'role:citizen'])
 
 // ---------- F11: Warehouse Hub Management ----------
 Route::middleware(['auth', 'role:logistics_manager'])->group(function () {
-    // Warehouse
+
     Route::get('/warehouse', [WarehouseController::class, 'index'])->name('warehouse.index');
     Route::get('/warehouse/create', [WarehouseController::class, 'create'])->name('warehouse.create');
     Route::post('/warehouse', [WarehouseController::class, 'store'])->name('warehouse.store');
 
-    // Inventory
     Route::get('/inventory/create', [WarehouseController::class, 'createInventory'])->name('inventory.create');
     Route::post('/inventory', [WarehouseController::class, 'storeInventory'])->name('inventory.store');
 
-    // Incoming Assets
     Route::get('/incoming-assets/create', [WarehouseController::class, 'createIncomingAsset'])->name('incoming-asset.create');
     Route::post('/incoming-assets', [WarehouseController::class, 'storeIncomingAsset'])->name('incoming-asset.store');
 
-    // Storage Lockers
     Route::get('/lockers/create', [WarehouseController::class, 'createLocker'])->name('locker.create');
     Route::post('/lockers', [WarehouseController::class, 'storeLocker'])->name('locker.store');
 
-    // Locker Assignments
     Route::get('/locker-assignments/create', [WarehouseController::class, 'createLockerAssignment'])->name('locker-assignment.create');
     Route::post('/locker-assignments', [WarehouseController::class, 'storeLockerAssignment'])->name('locker-assignment.store');
 
-        // R14: Perishables & Medicine Expiration Alerts
-    Route::get('/expiration-alerts', [ExpirationController::class, 'index'])
-        ->name('expiration.index');
+    // R9: Logistics managers create and manage wishlists.
+    Route::get('/wishlists/create', [WishlistController::class, 'create'])
+        ->name('wishlists.create');
 
-    Route::get('/expiration-alerts/create', [ExpirationController::class, 'create'])
-        ->name('expiration.create');
+    Route::post('/wishlists', [WishlistController::class, 'store'])
+        ->name('wishlists.store');
 
-    Route::post('/expiration-alerts', [ExpirationController::class, 'store'])
-        ->name('expiration.store');
+    Route::get('/wishlists/{wishlist}/items/create', [WishlistController::class, 'createItem'])
+        ->name('wishlists.items.create');
 
+    Route::post('/wishlists/{wishlist}/items', [WishlistController::class, 'storeItem'])
+        ->name('wishlists.items.store');
 });
 
-// ---------- R15: Supplier Procurement Engine ----------
-Route::middleware(['auth', 'role:logistics_manager'])
-    ->prefix('procurement')
-    ->name('procurement.')
-    ->group(function () {
+// ---------- R9: Shared Wishlist Pages ----------
+Route::middleware([
+    'auth',
+    'role:logistics_manager,donor,corporate_donor'
+])->group(function () {
 
-        // Procurement Dashboard
-        Route::get('/', [ProcurementController::class, 'index'])
-            ->name('index');
+    Route::get('/wishlists', [WishlistController::class, 'index'])
+        ->name('wishlists.index');
 
-        // Supplier Management
-        Route::get('/vendors', [ProcurementController::class, 'vendors'])
-            ->name('vendors');
-
-        Route::get('/vendors/create', [ProcurementController::class, 'createVendor'])
-            ->name('vendors.create');
-
-        Route::post('/vendors', [ProcurementController::class, 'storeVendor'])
-            ->name('vendors.store');
-
-        Route::post('/vendors/{id}/toggle', [ProcurementController::class, 'toggleVendor'])
-        ->name('vendors.toggle');
-        // Reorder Rules
-        Route::get('/rules/create', [ProcurementController::class, 'createRule'])
-            ->name('rules.create');
-
-        Route::post('/rules', [ProcurementController::class, 'storeRule'])
-        ->name('rules.store');
-
-          // Purchase Orders
-        Route::get('/orders/create', [ProcurementController::class, 'createOrder'])
-            ->name('orders.create');
-
-        Route::post('/orders', [ProcurementController::class, 'storeOrder'])
-            ->name('orders.store');
-
-        Route::post('/auto-reorder', [ProcurementController::class, 'autoReorder'])
-            ->name('auto-reorder');
-
-        // Purchase Order Management
-        Route::get('/orders', [ProcurementController::class, 'orders'])
-             ->name('orders');
-
-          // Update Purchase Order Status
-        Route::post('/orders/{id}/status', [ProcurementController::class, 'updateOrderStatus'])
-            ->name('orders.status');
-    });
+    Route::get('/wishlists/{wishlist}', [WishlistController::class, 'show'])
+        ->name('wishlists.show');
+});
 
 // ---------- R6: Supply Donation Logistics ----------
 Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
 
-    Route::get('/donations', [DonationController::class, 'index'])
-        ->name('donations.index');
-
-    Route::get('/donations/create', [DonationController::class, 'create'])
-        ->name('donations.create');
-
-    Route::post('/donations', [DonationController::class, 'store'])
-        ->name('donations.store');
+    Route::get('/donations', [DonationController::class, 'index'])->name('donations.index');
+    Route::get('/donations/create', [DonationController::class, 'create'])->name('donations.create');
+    Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
 
     Route::get('/donations/{donation}/receipt', [DonationController::class, 'receipt'])
         ->name('donations.receipt');
+    
+    Route::get('/my-donated-items', [DonatedItemController::class, 'index'])
+    ->name('donated-items.index');
 });
-// ---------- R8: Corporate Donor Dashboard ----------
 
-// R8 Corporate applicant pages.
+// ---------- R8: Corporate Donor Dashboard ----------
 Route::middleware(['auth', 'role:corporate_donor'])->group(function () {
 
-    Route::get('/corporate/pending', [CorporateController::class, 'pending'])
-        ->name('corporate.pending');
+    Route::get('/corporate/pending', [CorporateController::class, 'pending'])->name('corporate.pending');
+    Route::get('/corporate/dashboard', [CorporateController::class, 'dashboard'])->name('corporate.dashboard');
 
-    Route::get('/corporate/dashboard', [CorporateController::class, 'dashboard'])
-        ->name('corporate.dashboard');
     Route::get('/corporate/annual-statement', [CorporateController::class, 'annualStatement'])
-    ->name('corporate.annual-statement');
-
+        ->name('corporate.annual-statement');
 });
 
 // Admin corporate application management.
@@ -180,42 +140,78 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.corporate.')
     ->group(function () {
 
-        Route::get('/applications', [CorporateApprovalController::class, 'index'])
-            ->name('index');
-
-        Route::post('/{profile}/approve', [CorporateApprovalController::class, 'approve'])
-            ->name('approve');
-
-        Route::post('/{profile}/reject', [CorporateApprovalController::class, 'reject'])
-            ->name('reject');
+        Route::get('/applications', [CorporateApprovalController::class, 'index'])->name('index');
+        Route::post('/{profile}/approve', [CorporateApprovalController::class, 'approve'])->name('approve');
+        Route::post('/{profile}/reject', [CorporateApprovalController::class, 'reject'])->name('reject');
     });
 
+// ---------- R9: Individual and Corporate Donor Wishlist Matching ----------
+Route::middleware([
+    'auth',
+    'role:donor,corporate_donor'
+])->group(function () {
 
-// ---------- R10: Campaign Creator ----------
+    Route::get('/wishlists/items/{item}/match', [WishlistController::class, 'createMatch'])
+        ->name('wishlists.items.match');
 
-// Only donors can create and manage campaigns
-Route::middleware(['auth', 'role:donor'])->group(function () {
-    Route::get('/campaigns/create', [CampaignController::class, 'create'])
-        ->name('campaigns.create');
-
-    Route::post('/campaigns', [CampaignController::class, 'store'])
-        ->name('campaigns.store');
-
-    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])
-        ->name('campaigns.edit');
-
-    Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])
-        ->name('campaigns.update');
-
-    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])
-        ->name('campaigns.destroy');
+    Route::post('/wishlists/items/{item}/match', [WishlistController::class, 'storeMatch'])
+        ->name('wishlists.items.match.store');
 });
 
-// All logged-in users can browse campaigns
-Route::middleware('auth')->group(function () {
-    Route::get('/campaigns', [CampaignController::class, 'index'])
-        ->name('campaigns.index');
+// ---------- R10: Campaign Creator ----------
+Route::middleware(['auth', 'role:donor'])->group(function () {
 
-    Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])
-        ->name('campaigns.show');
+    Route::get('/campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
+    Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+});
+
+// ---------- R7: Financial Pledge & Micro-Funding ----------
+
+// Public payment gateway callbacks (must not require login).
+Route::post('/funds/success', [FundController::class, 'success'])
+    ->name('funds.success');
+
+Route::post('/funds/fail', [FundController::class, 'fail'])
+    ->name('funds.fail');
+
+Route::post('/funds/cancel', [FundController::class, 'cancel'])
+    ->name('funds.cancel');
+
+Route::post('/funds/ipn', [FundController::class, 'ipn'])
+    ->name('funds.ipn');
+
+// Donor funding pages.
+Route::middleware(['auth', 'role:donor,corporate_donor'])->group(function () {
+
+    Route::get('/funds', [FundController::class, 'index'])
+        ->name('funds.index');
+
+    Route::get('/funds/create', [FundController::class, 'create'])
+        ->name('funds.create');
+
+    Route::post('/funds', [FundController::class, 'store'])
+        ->name('funds.store');
+
+    Route::get('/my-funds', [FundController::class, 'history'])
+        ->name('funds.history');
+});
+
+Route::get('/campaigns/{campaign}/contribute', [
+    CampaignContributionController::class,
+    'create'
+])->name('campaigns.contribute');
+
+Route::post('/campaign-items/{item}/contribute', [
+    CampaignContributionController::class,
+    'store'
+])->name('campaigns.contribute.store');
+
+// All logged-in users can browse campaigns.
+Route::middleware('auth')->group(function () {
+
+    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 });

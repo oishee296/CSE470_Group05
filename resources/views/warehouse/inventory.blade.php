@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Warehouse Hub Management')
@@ -49,7 +48,7 @@
     }
 
     .warehouse-section .card-header {
-        background:#f4f7fa;
+        background: #f4f7fa;
         border-bottom: 1px solid #e4eaf0;
         padding: 16px 20px;
         font-weight: 600;
@@ -169,6 +168,18 @@
                 </a>
             </div>
 
+            <!-- R9: Wishlist Actions -->
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('wishlists.create') }}" class="action-link action-blue">
+                    + Create Wishlist
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ route('wishlists.index') }}" class="action-link action-green">
+                    Manage Wishlists
+                </a>
+            </div>
 
             <!-- R15 Procurement Actions -->
             <div class="col-6 col-md-4 col-lg-3">
@@ -194,7 +205,6 @@
                     Procurement Dashboard
                 </a>
             </div>
-
 
         </div>
     </div>
